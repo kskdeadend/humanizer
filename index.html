@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanizer Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf8f3; --panel:#ffffff; --ink:#1a1714; --ink-soft:#5b544c; --ink-faint:#8b8279;
+  --line:#e6dfd4; --line-soft:#f0ebe2;
+  --accent:#9a3412; --accent-soft:#fdf0e7;
+  --strong:#b91c1c; --strong-bg:#fde8e8;
+  --mid:#b45309; --mid-bg:#fdf1dc;
+  --weak:#6b7280; --weak-bg:#eef0f2;
+  --ok:#15803d; --ok-bg:#e8f5ec;
+  --radius:10px;
+}
+html[data-theme="dark"]{
+  --bg:#14120f; --panel:#1c1917; --ink:#f2ede5; --ink-soft:#b5ada2; --ink-faint:#857d73;
+  --line:#2e2a26; --line-soft:#262220;
+  --accent:#fb923c; --accent-soft:#2a1b12;
+  --strong:#f87171; --strong-bg:#3a1d1d;
+  --mid:#fbbf24; --mid-bg:#352a13;
+  --weak:#9ca3af; --weak-bg:#26292d;
+  --ok:#4ade80; --ok-bg:#15291c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+code,kbd,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.86em}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.head-in{display:flex;align-items:center;gap:16px;padding:16px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:Fraunces,serif;font-weight:700;font-size:17px}
+.logo h1{font-size:19px}
+.logo span{display:block;font-family:Inter,sans-serif;font-size:11.5px;color:var(--ink-faint);font-weight:500;letter-spacing:.02em}
+.head-sp{flex:1}
+.ghost{border:1px solid var(--line);background:transparent;color:var(--ink-soft);padding:7px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.ghost:hover{border-color:var(--ink-faint);color:var(--ink)}
+
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
+nav.tabs .wrap{display:flex;gap:2px}
+.tab{appearance:none;border:0;background:none;font:inherit;font-size:14px;color:var(--ink-faint);padding:12px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+
+main{padding:26px 0 70px}
+.view{display:none}
+.view.on{display:block}
+
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line-soft)}
+.card-h h3{font-size:14.5px}
+.card-h .sp{flex:1}
+.card-b{padding:14px}
+.muted{color:var(--ink-faint);font-size:12.5px}
+
+/* drop zone */
+.drop{border:1.5px dashed var(--line);border-radius:var(--radius);padding:18px;text-align:center;background:var(--panel);transition:.15s;cursor:pointer}
+.drop:hover,.drop.hot{border-color:var(--accent);background:var(--accent-soft)}
+.drop strong{font-size:14px}
+.drop p{margin:4px 0 0;font-size:12.5px;color:var(--ink-faint)}
+.files{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--panel)}
+.file.active{border-color:var(--accent);background:var(--accent-soft)}
+.file .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.file .meta{color:var(--ink-faint);font-size:11.5px;white-space:nowrap}
+.file button{border:0;background:none;color:var(--ink-faint);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px}
+.file button:hover{color:var(--strong)}
+.file .err{color:var(--strong)}
+
+textarea{width:100%;min-height:230px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;font-size:14.5px;line-height:1.6;background:var(--bg);color:var(--ink)}
+textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.btn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-size:14px;font-weight:500;padding:9px 16px;border-radius:8px;cursor:pointer}
+.btn:hover{opacity:.88}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{border-color:var(--ink-faint);opacity:1}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.opt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer}
+.opt input{accent-color:var(--accent);margin:0}
+.opt[hidden],.disc[hidden]{display:none!important}
+.opt input[type=text]{font:inherit;font-size:12px;width:118px;padding:3px 7px;border:1px solid var(--line);
+  border-radius:6px;background:var(--panel);color:var(--ink)}
+.opt.lock{color:var(--ok);background:var(--ok-bg);border-radius:6px;padding:2px 8px;cursor:default;font-weight:500}
+
+.modebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink-soft);
+  padding:9px 16px;cursor:pointer;text-align:left;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button em{display:block;font-style:normal;font-size:11px;color:var(--ink-faint);font-weight:400;margin-top:1px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed="true"] em{color:var(--bg);opacity:.65}
+.disc{font-size:12.5px;color:var(--ink-faint);display:flex;align-items:center;gap:7px}
+.disc select{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.sub{padding:12px 14px;border-top:1px solid var(--line-soft)}
+.sub h4{font-size:13px;margin:0 0 6px;font-family:Inter,sans-serif;font-weight:600}
+.sub .muted{display:block}
+.ladder{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink-faint);line-height:1.8;margin-top:6px}
+.ladder b{color:var(--ink);font-weight:500}
+.acr{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+
+.grid.eq{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.grid.eq{grid-template-columns:1fr}}
+.sg{padding:12px 14px;border-top:1px solid var(--line-soft)}
+.sg:first-child{border-top:0}
+.sg-h{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
+.sg-h b{font-size:13px}
+.sg-orig{margin:0 0 8px;font-size:13px;line-height:1.55;color:var(--ink-soft);
+  border-left:2px solid var(--line);padding-left:10px}
+.sg-opts{display:flex;flex-direction:column;gap:6px}
+.sg-opt{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;
+  padding:8px 11px;font:inherit;cursor:pointer;display:block;width:100%}
+.sg-opt:hover{border-color:var(--accent);background:var(--accent-soft)}
+.sg-opt b{display:block;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);
+  font-weight:600;margin-bottom:3px}
+.sg-opt span{font-size:13.5px;line-height:1.5;color:var(--ink)}
+.sg-opt span em{color:var(--ink-faint);font-style:italic}
+.sg-opt.keep{padding:6px 11px;color:var(--ink-faint);font-size:12.5px;border-style:dashed}
+.sg-opt.keep:hover{border-color:var(--ink-faint);background:transparent;color:var(--ink)}
+#sugBody{max-height:520px;overflow:auto}
+.out{min-height:260px}
+
+/* clickable rewrite view */
+.out-view{min-height:260px;max-height:460px}
+.s-flag{cursor:pointer;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 var(--weak);transition:background .12s}
+.s-flag.s{box-shadow:inset 0 -2px 0 var(--strong)}
+.s-flag.m{box-shadow:inset 0 -2px 0 var(--mid)}
+.s-flag:hover{background:var(--accent-soft)}
+.s-flag.on{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+
+.pop{position:fixed;z-index:60;width:min(380px,calc(100vw - 24px));max-height:min(70vh,640px);background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);overflow:hidden}
+html[data-theme="dark"] .pop{box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.pop-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-soft);background:var(--bg)}
+.pop-h b{font-size:13px;flex:1}
+.pop-x{border:0;background:none;color:var(--ink-faint);font-size:19px;line-height:1;cursor:pointer;padding:0 2px}
+.pop-x:hover{color:var(--ink)}
+.pop-body{padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}
+
+.modal[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(20,16,12,.45);display:grid;place-items:center;padding:20px}
+.modal-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(520px,100%);
+  max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-h{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line-soft)}
+.modal-h h3{font-size:16px}
+.ai-top{display:flex;align-items:center;gap:18px;padding:18px 16px}
+.ring{flex:none}
+.ring text{font-family:Fraunces,Georgia,serif}
+.ai-band b{display:block;font-family:Fraunces,serif;font-size:19px;margin-bottom:2px}
+.ai-band p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.5}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 14px}
+.tile{border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.tile b{display:block;font-family:Fraunces,serif;font-size:17px}
+.tile span{font-size:11px;color:var(--ink-faint);line-height:1.35;display:block;margin-top:2px}
+.ai-list{padding:0 16px 8px}
+.ai-list h4{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);
+  font-family:Inter,sans-serif;margin:0 0 7px}
+.ai-row{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+.ai-bar{flex:1;height:5px;border-radius:3px;background:var(--line-soft);overflow:hidden}
+.ai-bar i{display:block;height:100%;background:var(--accent)}
+.ai-row em{font-style:normal;color:var(--ink-faint);font-size:11.5px;min-width:26px;text-align:right}
+.score-chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px;
+  font:inherit;font-size:12px;cursor:pointer;color:var(--ink-soft);white-space:nowrap}
+.score-chip:hover{border-color:var(--accent);color:var(--ink)}
+.score-chip b{font-weight:600}
+.score-chip .dn{color:var(--ok)} .score-chip .up{color:var(--strong)} .score-chip .flat{color:var(--mid)}
+.sigs{display:flex;flex-direction:column;gap:11px;padding:2px 16px 14px}
+.sig-h{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.sig-h b{font-size:12.5px;font-weight:600}
+.sig-h em{margin-left:auto;font-style:normal;font-family:Fraunces,serif;font-size:14px;color:var(--ink)}
+.sig-n{display:block;font-size:11.5px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+.floor-note{margin:0 16px 12px;font-size:12px;color:var(--ink-faint);line-height:1.5}
+.caveat{margin:4px 16px 16px;padding:11px 13px;border-radius:9px;background:var(--bg);
+  border:1px solid var(--line);font-size:12.5px;color:var(--ink-soft);line-height:1.55}
+
+/* score */
+.score{display:flex;align-items:center;gap:14px;padding:14px;border-bottom:1px solid var(--line-soft)}
+.dial{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-family:Fraunces,serif;font-size:20px;font-weight:700;flex:none}
+.score-txt b{display:block;font-size:14px}
+.score-txt span{font-size:12.5px;color:var(--ink-faint)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px 0}
+.chip{font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft)}
+.chip.s{background:var(--strong-bg);border-color:transparent;color:var(--strong)}
+.chip.m{background:var(--mid-bg);border-color:transparent;color:var(--mid)}
+.chip.w{background:var(--weak-bg);border-color:transparent;color:var(--weak)}
+
+.tells{list-style:none;margin:0;padding:6px 0 0}
+.tell{padding:11px 14px;border-top:1px solid var(--line-soft)}
+.tell-h{display:flex;gap:8px;align-items:baseline}
+.num{font-family:"JetBrains Mono",monospace;font-size:11px;padding:1px 6px;border-radius:5px;background:var(--weak-bg);color:var(--weak);flex:none}
+.num.s{background:var(--strong-bg);color:var(--strong)}
+.num.m{background:var(--mid-bg);color:var(--mid)}
+.tell-h b{font-size:13.5px;font-weight:600}
+.tell-h .ct{margin-left:auto;font-size:11.5px;color:var(--ink-faint);flex:none}
+.tell p{margin:4px 0 0;font-size:12.5px;color:var(--ink-soft)}
+.hits{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.hit{font-family:"JetBrains Mono",monospace;font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--ink-soft)}
+.badge-fix{font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--ok-bg);color:var(--ok);font-weight:500}
+.badge-judge{font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+
+.reading{padding:14px;font-size:15px;line-height:1.75;white-space:pre-wrap;word-wrap:break-word;max-height:460px;overflow:auto}
+mark{border-radius:3px;padding:0 2px;background:var(--weak-bg);color:inherit;box-shadow:inset 0 -2px 0 var(--weak)}
+mark.s{background:var(--strong-bg);box-shadow:inset 0 -2px 0 var(--strong)}
+mark.m{background:var(--mid-bg);box-shadow:inset 0 -2px 0 var(--mid)}
+.out{width:100%;min-height:300px;border:0;border-radius:0 0 var(--radius) var(--radius);padding:14px;font:inherit;font-size:15px;line-height:1.7;background:transparent;color:var(--ink);resize:vertical}
+.out:focus{outline:none}
+.empty{padding:34px 16px;text-align:center;color:var(--ink-faint);font-size:13.5px}
+
+/* patterns */
+.pgroup{margin-bottom:26px}
+.pgroup>h3{font-size:16px;margin-bottom:3px}
+.pgroup>p{margin:0 0 12px;font-size:13px;color:var(--ink-faint)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13.5px}
+th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-faint);padding:9px 12px;border-bottom:1px solid var(--line);background:var(--line-soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n{font-family:"JetBrains Mono",monospace;color:var(--ink-faint);width:34px}
+td.b{color:var(--ink-soft);font-style:italic}
+.wa{font-size:10.5px;color:var(--weak);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:5px;font-style:normal;white-space:nowrap}
+
+pre.sh{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;margin:8px 0;color:var(--ink)}
+.note{background:var(--accent-soft);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:11px 13px;font-size:13px;color:var(--ink-soft);margin:14px 0}
+.lede{font-size:16px;color:var(--ink-soft);max-width:70ch;margin:0 0 20px}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--ink-faint);font-size:12.5px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media(max-width:700px){.ex{grid-template-columns:1fr}}
+.ex div{border:1px solid var(--line);border-radius:8px;padding:11px 13px;background:var(--panel);font-size:13.5px;line-height:1.6}
+.ex b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head-in">
+    <div class="logo">
+      <div class="logo-mark">H</div>
+      <div><h1>Humanizer Studio</h1><span>general prose · academic writing · scan, rewrite, hand off</span></div>
+    </div>
+    <div class="head-sp"></div>
+    <button class="ghost" id="themeBtn" type="button">◐ Theme</button>
+    <a class="ghost" href="https://github.com/blader/humanizer" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap">
+  <button class="tab" data-v="work" aria-selected="true">Humanize</button>
+  <button class="tab" data-v="patterns" aria-selected="false">The 26 patterns</button>
+  <button class="tab" data-v="checks" aria-selected="false">The 16 checks</button>
+  <button class="tab" data-v="prompt" aria-selected="false">Agent prompt</button>
+  <button class="tab" data-v="install" aria-selected="false">Install the skill</button>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ========== WORK ========== -->
+<section class="view on" id="v-work">
+  <div class="modebar">
+    <div class="seg" id="modeSeg">
+      <button type="button" data-m="general" aria-pressed="true">General prose
+        <em>Humanizer · 26 AI tells</em></button>
+      <button type="button" data-m="academic" aria-pressed="false">Academic writing
+        <em>ARS · 16 quality checks</em></button>
+    </div>
+    <label class="disc" id="discWrap" hidden>Discipline
+      <select id="discipline">
+        <option value="general">General / unspecified</option>
+        <option value="stats">Statistics &amp; quantitative</option>
+        <option value="eco">Ecology &amp; geography</option>
+        <option value="phil">Philosophy of science</option>
+        <option value="cs">Computer science &amp; engineering</option>
+        <option value="med">Medicine &amp; health</option>
+      </select>
+    </label>
+    <span class="muted" id="modeLabel">General prose — 26 tells from Humanizer</span>
+  </div>
+  <div class="note" id="acaNote" hidden style="margin-top:0">
+    <b>Academic mode is not detector evasion.</b> It checks clarity, precision and claim support.
+    Hedges, scope limits and positionality statements are protected — dropping "may", "in this sample" or
+    "preliminary" changes the truth-claim, so nothing here touches them.
+  </div>
+
+  <div class="drop" id="drop">
+        <strong>Drop files here, or click to attach</strong>
+        <p>.txt · .md · .html · .csv · .json · .docx · .odt — read in your browser, nothing is uploaded</p>
+        <input type="file" id="fileInput" multiple hidden
+               accept=".txt,.md,.markdown,.mdx,.html,.htm,.csv,.tsv,.json,.docx,.odt,.rtf,.log,.yml,.yaml,text/*">
+  </div>
+  <ul class="files" id="fileList"></ul>
+
+  <div class="grid eq" style="margin-top:14px">
+    <div>
+      <div class="card">
+        <div class="card-h"><h3 id="srcTitle">Text</h3><div class="sp"></div><span class="muted" id="stats">0 words</span></div>
+        <div class="card-b">
+          <textarea id="input" placeholder="Paste AI-written text here, or attach a file above…"></textarea>
+          <div class="row">
+            <button class="btn" id="runBtn">Scan &amp; rewrite</button>
+            <button class="btn sec" id="detectBtn">AI detector</button>
+            <button class="btn sec sm" id="sampleBtn">Load example</button>
+            <button class="btn sec sm" id="clearBtn">Clear</button>
+          </div>
+          <div class="opts" id="opts">
+            <label class="opt" data-m="general"><input type="checkbox" data-o="residue" checked> Cut chatbot residue</label>
+            <label class="opt" data-m="general"><input type="checkbox" data-o="closers" checked> Cut one-line closers</label>
+            <label class="opt" data-m="general"><input type="checkbox" data-o="runup" checked> Cut staged run-ups</label>
+            <label class="opt" data-m="general"><input type="checkbox" data-o="words" checked> Plain-word swaps</label>
+            <label class="opt" data-m="general"><input type="checkbox" data-o="beverbs" checked> Restore is / has</label>
+            <label class="opt" data-m="general"><input type="checkbox" data-o="quals" checked> Trim stacked qualifiers</label>
+            <label class="opt" data-m="general"><input type="checkbox" data-o="dashes" checked> Dashes → commas</label>
+            <label class="opt" data-m="general"><input type="checkbox" data-o="heads" checked> Sentence-case headings</label>
+            <label class="opt" data-m="academic"><input type="checkbox" data-o="aterms" checked> Precise-term swaps</label>
+            <label class="opt" data-m="academic"><input type="checkbox" data-o="athroat" checked> Cut throat-clearing</label>
+            <label class="opt" data-m="academic"><input type="checkbox" data-o="awordy" checked> Tighten wordy phrases</label>
+            <label class="opt" data-m="academic"><input type="checkbox" data-o="acontract" checked> Expand contractions</label>
+            <label class="opt" data-m="academic"><input type="checkbox" data-o="adashes"> Em dashes → commas</label>
+            <label class="opt" data-m="both"><input type="checkbox" data-o="quotes" checked> Straighten quotes</label>
+            <label class="opt" data-m="both"><input type="checkbox" data-o="bold" checked> Strip decorative bold</label>
+            <label class="opt" data-m="both"><input type="checkbox" data-o="emoji" checked> Remove emoji</label>
+            <span class="opt lock" data-m="academic" title="Protected hedging phrases">🔒 Hedges protected</span>
+            <label class="opt" data-m="academic">Names to ignore
+              <input type="text" id="ignoreNames" placeholder="TAB, NEXUS" autocomplete="off"></label>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div>
+      <div class="card" id="outCard">
+        <div class="card-h"><h3>Rewrite</h3>
+          <button class="score-chip" id="outScore" hidden title="Score of the rewrite — click for the breakdown"></button>
+          <div class="sp"></div>
+          <button class="btn sec sm" id="paraBtn" hidden>Paraphrase with Claude</button>
+          <button class="btn sec sm" id="editToggle">Edit</button>
+          <button class="btn sec sm" id="undoOut" disabled>Undo</button>
+          <button class="btn sec sm" id="copyOut">Copy</button>
+          <button class="btn sec sm" id="rescanOut">Re-scan</button>
+        </div>
+        <div class="reading out-view" id="outView"><div class="empty">The rewrite appears here. Mechanical fixes are applied for you; underlined sentences still need a decision — click one for options.</div></div>
+        <textarea class="out" id="output" spellcheck="false" hidden
+          placeholder="Edit the rewrite directly, then press Done."></textarea>
+      </div>
+
+      <div class="card" style="margin-top:14px" id="sugCard">
+        <div class="card-h"><h3>Suggestions</h3><div class="sp"></div>
+          <span class="muted" id="sugMeta"></span></div>
+        <div id="sugBody"><div class="empty">Sentences the rewriter will not touch on its own show up here, each with a few ways to go.</div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="grid eq" style="margin-top:14px">
+    <div class="card" id="reportCard">
+      <div class="card-h"><h3>Report</h3><div class="sp"></div><span class="muted" id="reportMeta"></span></div>
+      <div id="reportBody"><div class="empty">Scan some text and the findings show up here, strongest first.</div></div>
+    </div>
+    <div class="card" id="markedCard">
+      <div class="card-h"><h3>Original, tells marked</h3><div class="sp"></div>
+        <span class="muted">red · amber · grey = strength</span></div>
+      <div class="reading" id="marked"><div class="empty">Nothing scanned yet.</div></div>
+    </div>
+  </div>
+
+  <div class="note" id="limitNote" hidden>
+        The mechanical fixes above are deterministic. The judgment calls — a not-X-but-Y contrast, a saying
+        that sounds deep, a claim dressed as pivotal — need a rewrite that keeps every fact, which is what the
+    skill itself does. The <b>Agent prompt</b> tab builds that handoff, pre-loaded with what was flagged.
+  </div>
+</section>
+
+<!-- ========== PATTERNS ========== -->
+<section class="view" id="v-patterns">
+  <p class="lede">Humanizer numbers the patterns strongest first, by how rarely a careful writer would use one on
+  purpose. Patterns 1–5 justify an edit on a single sighting. A pattern marked <span class="wa">weak alone</span>
+  only counts when other tells appear in the same passage.</p>
+  <div class="row" style="margin:-8px 0 18px">
+    <button class="btn sec sm" id="useGen">Switch to general mode →</button>
+    <span class="muted">Writing a paper? The <b>16 checks</b> tab has the academic rule set.</span>
+  </div>
+  <div id="patternTables"></div>
+  <div class="note">Sources: the 26-tell taxonomy in <a href="https://github.com/blader/humanizer" target="_blank" rel="noopener">blader/humanizer</a> (MIT),
+  built on Wikipedia's <a href="https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing" target="_blank" rel="noopener">Signs of AI writing</a>;
+  the academic checks from <a href="https://github.com/Imbad0202/academic-research-skills" target="_blank" rel="noopener">Imbad0202/academic-research-skills</a> (CC BY-NC 4.0) —
+  Writing Quality Check, the claim-strength ladder, protected hedging phrases and the acronym rules.
+  Switch rule sets with the selector on the Humanize tab.</div>
+</section>
+
+<!-- ========== CHECKS ========== -->
+<section class="view" id="v-checks">
+  <p class="lede">The academic rule set, from the Academic Research Skills writing-quality checklist. These are
+  non-blocking prompts for judgment, not vocabulary bans or a pass/fail score — author requirements and venue rules
+  come first, then discipline conventions. Revise only where a specific clarity, precision or support problem warrants it.</p>
+  <div class="row" style="margin:-8px 0 18px">
+    <button class="btn sec sm" id="useAca">Switch to academic mode →</button>
+    <span class="muted">Checks 1–5 and 10–12 act on sight; <span class="wa">weak alone</span> needs company.</span>
+  </div>
+  <div id="checkTables"></div>
+  <div class="note"><b>Protected throughout:</b> hedging phrases, scope limits ("in this sample"), status hedges
+  ("preliminary"), positionality statements and temporal markers. Dropping one changes the paper's truth-claim rather
+  than its register, so no check here removes them — and no check moves a claim along the strength ladder in either
+  direction. Source: <a href="https://github.com/Imbad0202/academic-research-skills" target="_blank" rel="noopener">Imbad0202/academic-research-skills</a> (CC BY-NC 4.0,
+  <a href="https://doi.org/10.5281/zenodo.20696614" target="_blank" rel="noopener">DOI</a>).</div>
+</section>
+
+<!-- ========== PROMPT ========== -->
+<section class="view" id="v-prompt">
+  <p class="lede">The real rewrite is an editing job: merge sentences, drop the staging, keep every claim. Build the
+  handoff here and run it in Claude Code, Codex, or any agent with the skill installed.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-h"><h3>Your inputs</h3></div>
+      <div class="card-b">
+        <label class="muted">Voice sample — 2–3 paragraphs of your own writing (optional, overrides the patterns)</label>
+        <textarea id="voice" style="min-height:120px;margin-top:6px" placeholder="Paste a few paragraphs you wrote yourself…"></textarea>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" id="pIncludeText" checked> Include the text from the Humanize tab</label>
+          <label class="opt"><input type="checkbox" id="pIncludeTells" checked> Include the flagged tells</label>
+        </div>
+        <div class="row"><button class="btn" id="buildPrompt">Build prompt</button>
+        <button class="btn sec sm" id="copyPrompt">Copy</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Prompt</h3><div class="sp"></div><span class="muted" id="promptMeta"></span></div>
+      <textarea class="out" id="promptOut" spellcheck="false" style="min-height:340px"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ========== INSTALL ========== -->
+<section class="view" id="v-install">
+  <p class="lede">Humanizer ships as a skill, so it runs inside your agent and edits files in place. Once installed,
+  call it with <code>/humanizer</code>.</p>
+  <div class="grid">
+    <div>
+      <div class="card"><div class="card-h"><h3>Claude Code</h3></div><div class="card-b">
+        <pre class="sh">/plugin marketplace add blader/humanizer
+/plugin install humanizer@humanizer</pre>
+        <p class="muted">Needs Claude Code 2.1.142 or newer. On older versions:</p>
+        <pre class="sh">npx skills add blader/humanizer --global --agent claude-code</pre>
+      </div></div>
+      <div class="card" style="margin-top:14px"><div class="card-h"><h3>Codex · pi · everything else</h3></div><div class="card-b">
+        <pre class="sh">npx skills add blader/humanizer --global --agent codex
+pi install git:github.com/blader/humanizer
+npx skills add blader/humanizer --global --agent '*'</pre>
+        <p class="muted">The last line covers every agent the Skills CLI supports, including Gemini CLI, Copilot and
+        Windsurf. Drop <code>--global</code> to install into the current project only.</p>
+      </div></div>
+      <div class="card" style="margin-top:14px"><div class="card-h"><h3>Claude.ai &amp; Claude Desktop</h3></div><div class="card-b">
+        <p style="margin:0">Download the repo as a ZIP (Code → Download ZIP) and upload it as a skill in Settings.</p>
+      </div></div>
+    </div>
+    <div>
+      <div class="card"><div class="card-h"><h3>Using it</h3></div><div class="card-b">
+        <pre class="sh">/humanizer
+
+[paste your text here]</pre>
+        <p class="muted">Or in plain language: <em>Humanize the prose in docs/launch-post.md</em>. In file mode it reads the
+        whole file first and edits prose only — code, data, frontmatter and link targets stay untouched.</p>
+        <h4 style="font-size:14px;margin:14px 0 6px">What it returns</h4>
+        <p class="muted" style="margin:0">For pasted text: a first rewrite, the tells that survived it, then the final
+        version. For a file: the final text written to disk, plus how many sections it reviewed.</p>
+      </div></div>
+      <div class="note" style="margin-top:14px"><b>It edits for human readers.</b> Humanizer does not try to beat AI
+      detectors, and detectors still flag most of its output.</div>
+      <div class="card" style="margin-top:14px"><div class="card-h"><h3>Academic Research Skills</h3></div><div class="card-b">
+        <p class="muted" style="margin:0 0 8px">Academic mode draws its checks from this suite, which covers the full
+        pipeline from research to publication. Install it for the parts a browser cannot do — literature search,
+        citation verification, peer-review simulation:</p>
+        <pre class="sh">/plugin marketplace add Imbad0202/academic-research-skills
+/plugin install academic-research-skills</pre>
+        <p class="muted" style="margin:0">Then <code>/ars-plan</code> walks your paper structure through Socratic dialogue.
+        On claude.ai or Desktop: Customize → Plugins → Add → Add marketplace → Add from a repository.</p>
+      </div></div>
+      <div class="card" style="margin-top:14px"><div class="card-h"><h3>What this site is</h3></div><div class="card-b">
+        <p style="margin:0 0 8px" class="muted">A browser front end for two rule sets: Humanizer's 26 AI tells for general
+        prose, and the Academic Research Skills writing-quality checklist, claim-strength ladder, protected-hedge roster
+        and acronym rules for academic prose. It scans, applies the mechanical fixes locally, and can hand the
+        judgment calls to Claude. Scanning, scoring and the rule-based rewrite run in this tab, and attachments are
+        parsed in your browser. Paraphrase is the exception: it sends the text you are working on to Claude.</p>
+        <p style="margin:0" class="muted">Sources: <a href="https://github.com/blader/humanizer" target="_blank" rel="noopener">blader/humanizer</a> (MIT) ·
+        <a href="https://github.com/Imbad0202/academic-research-skills" target="_blank" rel="noopener">Imbad0202/academic-research-skills</a> (CC BY-NC 4.0,
+        <a href="https://doi.org/10.5281/zenodo.20696614" target="_blank" rel="noopener">DOI</a>).</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Humanizer Studio · rule sets from <a href="https://github.com/blader/humanizer" target="_blank" rel="noopener">blader/humanizer</a> (MIT)
+and <a href="https://github.com/Imbad0202/academic-research-skills" target="_blank" rel="noopener">Imbad0202/academic-research-skills</a> (CC BY-NC 4.0) ·
+scanning, scoring and the rule-based rewrite run in your browser; Paraphrase sends the text to Claude</div></footer>
+<div class="pop" id="pop" hidden>
+  <div class="pop-h"><span class="num" id="popNum">§</span><b id="popTitle"></b>
+    <button class="pop-x" id="popX" title="Close">×</button></div>
+  <div class="pop-body" id="popBody"></div>
+</div>
+
+<div class="modal" id="aiModal" hidden>
+  <div class="modal-card">
+    <div class="modal-h"><h3>AI detector</h3><div class="sp"></div>
+      <button class="pop-x" id="aiX" title="Close">×</button></div>
+    <div id="aiBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   PATTERN ENGINE — the 26 tells from blader/humanizer
+   strength: 3 = act on one sighting (§1–5), 2 = act on sight,
+             1 = weak alone (needs company)
+   ============================================================ */
+const P = [
+ {n:1,g:"A",t:"Not X but Y",s:3,auto:false,
+  d:"The negative half names something nobody claimed, so the positive half sounds bigger. State the point directly.",
+  re:[/\bit'?s not (?:just|only|merely|simply|about)\b[^.!?]*/gi,
+      /\bnot (?:just|only|merely|simply) [^.!?,;]{2,60}?,? but\b/gi,
+      /\bthis (?:does ?n[o']?t|doesn't) mean\b[^.!?]*\.\s*it means\b/gi,
+      /\b(?:isn't|is not|aren't|are not) (?:about|a) [^.!?,;]{2,50}?[,;] (?:it'?s|they'?re)\b/gi,
+      /\brather than (?:a|an|just|merely)\b[^.!?,;]{2,50}/gi]},
+ {n:2,g:"A",t:"One-line closers and dramatic fragments",s:3,auto:true,
+  d:"A line that asks the reader to pause on a claim instead of adding to it. Cut the closer that repeats.",
+  re:[/\b(?:let that sink in|read that again|that is the real win|that'?s the real win|that distinction matters|the message was clear|that'?s the whole point|and that changes everything|it'?s that simple|period\.)\b[.!]?/gi,
+      /\bthis (?:shows|demonstrates|highlights|underscores) the (?:importance|value|power|need) (?:of|for)\b[^.!?]*/gi,
+      /^\s*(?:overall|ultimately|in the end|at the end of the day)[,:][^.!?\n]*[.!]/gim,
+      /\b\w+\.\s\w+\.\s\w+\.(?=\s|$)/g]},
+ {n:3,g:"A",t:"Sayings that sound deep",s:3,auto:false,
+  d:"An ordinary point dressed as a hidden truth. Replace the saying with the specific claim.",
+  re:[/\b(?:the real question is|at its core|in reality|what really matters|fundamentally|the deeper issue|the heart of the matter|more than ever|in today'?s (?:fast-?paced|digital|modern) (?:world|landscape|era))\b/gi,
+      /\bis (?:the|a) (?:language|currency|architecture|backbone|lifeblood|cornerstone) of\b/gi,
+      /\bis not (?:a|just a) (?:tool|product|feature) but (?:a|an)\b/gi]},
+ {n:4,g:"A",t:"Staged run-up before the point",s:3,auto:true,
+  d:"Throat-clearing that delays the claim. Remove the run-up and state the point.",
+  re:[/\b(?:let'?s dive in|let'?s explore|let'?s break (?:this|it) down|here'?s what you need to know|now let'?s look at|without further ado|here'?s the thing|the thing is|let'?s be honest|real talk|buckle up|heads up|quick note)\b[,:.!]?/gi,
+      /\bhonestly\?/gi,
+      /\bthe (?:hard|new|tricky|interesting|important) part is (?:that )?\b/gi,
+      /\bthe part (?:that matters|worth|that doesn'?t)\b/gi]},
+ {n:5,g:"A",t:"Arguing with no one",s:3,auto:false,
+  d:"An objection the reader never raised, or a fake option. Remove it and keep any real claim.",
+  re:[/\b(?:this is ?n[o']?t (?:mainly )?about|i'?m not saying|to be clear[,:]|don'?t get me wrong|this is not to say|some might say|a tempting approach would be|one might be tempted to|an obvious approach would be|you might think|it would be easy to just)\b[^.!?]*/gi]},
+ {n:6,g:"B",t:"Forced triads",s:2,auto:false,
+  d:"Three items because three sounds complete, sentence after sentence. Use the number the meaning needs.",
+  re:[],custom:"triads"},
+ {n:7,g:"B",t:"Repeated sentence openings and shapes",s:2,auto:false,
+  d:"The same opening, or the same build — subject, verb, three-item list — sentence after sentence.",
+  re:[],custom:"openings"},
+ {n:8,g:"B",t:"Dashes as the universal connector",s:1,auto:true,
+  d:"An em dash standing in for every mark of punctuation. Use periods, commas, colons or parentheses.",
+  re:[/\s[—–]\s?|\s?[—–]\s/g]},
+ {n:9,g:"B",t:"Stacked qualifiers",s:1,auto:true,
+  d:"Hedges piled on hedges. Keep only the qualifiers the source supports.",
+  re:[/\b(?:could potentially|might potentially|may potentially|might arguably|could arguably|it'?s also possible that|in some cases it may|to be fair,|this is an inference|it could be argued that|quite possibly)\b/gi]},
+ {n:10,g:"B",t:"Hyphenated pairs everywhere",s:1,auto:false,
+  d:"A hyphen kept after the noun it describes. Keep it before the noun, or where the dictionary does.",
+  re:[/\b(?:is|was|are|were|be|been|seems?|remains?)\s(?:very\s|highly\s)?(?:high-quality|well-known|well-documented|long-term|real-time|client-facing|data-driven|user-friendly|cutting-edge|world-class|future-proof)\b/gi]},
+ {n:11,g:"B",t:"Passive voice and missing subjects",s:1,auto:false,
+  d:"No actor named. Name who does it when that makes the action clearer.",
+  re:[/\bno (?:configuration|setup|installation|code|signup|account|credit card)(?: file)? (?:needed|required)\b/gi,
+      /\b(?:is|are|was|were|has been|have been|will be|can be|should be)\s\w+(?:ed|wn|en)\s(?:by\s)?(?=\w)/gi]},
+ {n:12,g:"C",t:"Overused AI words",s:2,auto:true,
+  d:"Vocabulary that marks the model, not the subject. Use plain words.",
+  re:[/\b(?:delve|delving|deep dive|dives? deep|intricate|intricacies|meticulous(?:ly)?|pivotal|crucial|robust|showcas(?:e|es|ed|ing)|testament|underscor(?:e|es|ed|ing)|tapestry|interplay|garner(?:ed|ing|s)?|bolster(?:ed|ing|s)?|enhance(?:d|s|ment)?|leverag(?:e|es|ed|ing)|utiliz(?:e|es|ed|ing)|myriad|plethora|landscape|realm|navigat(?:e|es|ing) the|vibrant|enduring|align with|additionally|furthermore|moreover|seamless(?:ly)?|unlock(?:ing)? the|empower(?:ing|s|ed)?|harness(?:ing|es|ed)?|elevate(?:s|d)?)\b/gi]},
+ {n:13,g:"C",t:"Inflated significance",s:2,auto:true,
+  d:"An ordinary fact dressed as a turning point. Keep the fact, drop the significance.",
+  re:[/\b(?:stands as a testament|a (?:pivotal|crucial|defining) moment|plays a (?:key|vital|crucial) role|mark(?:s|ing) a|underscores its importance|reflects a broader|(?:enduring|lasting) legacy|setting the stage for|evolving landscape|indelible mark|the future looks bright|exciting times ahead|a step in the right direction|game[- ]?chang(?:er|ing)|revolutioniz(?:e|es|ing|ed))\b/gi,
+      /\bdespite (?:these |the )?challenges\b[^.!?]*\b(?:continues? to|thrives?|remains?)\b[^.!?]*/gi,
+      /\bi'?m (?:thrilled|excited|delighted|pleased) to (?:announce|share|introduce)\b/gi]},
+ {n:14,g:"C",t:"Vague connection or association",s:2,auto:false,
+  d:"A relationship implied but never named. Say what the relationship is, if you know it.",
+  re:[/\b(?:associated with|in association with|connected to|in connection with|linked to|tied to)\b/gi]},
+ {n:15,g:"C",t:"Shallow -ing phrases",s:2,auto:false,
+  d:"A trailing clause that adds commentary, not fact. Keep only what the source supports.",
+  re:[/,\s(?:highlighting|underscoring|emphasizing|ensuring|reflecting|symbolizing|contributing to|cultivating|fostering|encompassing|showcasing|demonstrating|solidifying|cementing)\b[^.!?]*/gi]},
+ {n:16,g:"C",t:"Sales language",s:2,auto:true,
+  d:"Brochure vocabulary in place of description. State what the thing is.",
+  re:[/\b(?:nestled|in the heart of|breathtaking|stunning|must-visit|must-have|renowned|groundbreaking|diverse array|rich (?:history|tapestry|culture)|natural beauty|commitment to excellence|profound(?:ly)?|exemplif(?:y|ies|ied)|unparalleled|world-class|state-of-the-art)\b/gi]},
+ {n:17,g:"C",t:"Borrowed authority",s:2,auto:false,
+  d:"Authority invoked without a source. Name a real source and what it said, or drop the claim.",
+  re:[/\b(?:experts (?:say|argue|believe|agree)|observers have cited|industry reports|some critics|several publications|studies (?:show|suggest)|research (?:shows|suggests)|it is widely (?:believed|known|regarded))\b/gi,
+      /\b(?:featured|cited|profiled) in\b[^.!?]{0,80}/gi,
+      /\bover \d[\d,\.]*(?:k|m|\+)? followers\b/gi]},
+ {n:18,g:"C",t:"Avoiding is, are and has",s:2,auto:true,
+  d:"A heavier verb standing in for the plain one. Use is and has.",
+  re:[/\b(?:serves? as|stands? as|functions? as|operates? as|represents? an?|boasts?|features (?:a|an|the)|offers? (?:a|an|the)|maintains? (?:a|an|the)|refers? to)\b/gi]},
+ {n:19,g:"D",t:"Bold as decoration",s:2,auto:true,
+  d:"Bold applied by rule, or a labelled list that should be prose. Remove the bold.",
+  re:[/\*\*[^*\n]{1,60}?:\*\*/g,/\*\*[^*\n]{1,40}?\*\*(?=[,;]|\s(?:and|or)\b)/g]},
+ {n:20,g:"D",t:"Decorative headings",s:2,auto:true,
+  d:"Title case, emoji and arrows in headings. Use sentence case and name what the section holds.",
+  re:[/^#{1,6}\s*[^\n]*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}→⇒▶][^\n]*$/gmu,
+      /^#{1,6}\s+(?:[A-Z][a-z]+\s){2,}[A-Z][a-z]+\s*$/gm]},
+ {n:21,g:"D",t:"Curly quotation marks",s:1,auto:true,
+  d:"Typographic quotes the writer did not type.",
+  re:[/[\u201C\u201D\u2018\u2019]/g]},
+ {n:22,g:"E",t:"Chatbot residue",s:2,auto:true,
+  d:"The chat wrapper left in the text. Remove it and keep the content.",
+  re:[/\b(?:i hope this helps|of course!|certainly!|great question!?|absolutely!|you'?re absolutely right|would you like me to|want me to|should i continue|let me know if|feel free to (?:ask|reach out)|here'?s a (?:comprehensive|detailed|quick)|as an ai(?: language model)?|i'?d be happy to)\b[^.!?\n]*[.!?]?/gi]},
+ {n:23,g:"E",t:"Knowledge-limit disclaimers and guesses",s:2,auto:true,
+  d:"The model's limits described as the subject's. State what the source does not show, or cut it.",
+  re:[/\b(?:as of (?:my last|the time of)|up to my last training update|while (?:specific )?details are limited|based on (?:the )?available information|not publicly available|not widely documented|in the (?:provided|available) sources|maintains a low profile|keeps personal details private|it is believed that|it appears that)\b[^.!?]*/gi]},
+ {n:24,g:"E",t:"A heading repeated in the first sentence",s:2,auto:false,
+  d:"The sentence under a heading restates the heading. Let the heading do the work.",
+  re:[],custom:"headecho"},
+ {n:25,g:"E",t:"Writing about the document instead of its subject",s:2,auto:false,
+  d:"Narration of the artefact rather than the subject. Describe the subject.",
+  re:[/\b(?:the (?:table|list|section|chart|diagram) below|as (?:shown|outlined|mentioned|discussed) (?:above|below|earlier)|this (?:section|document|article|guide) (?:covers|outlines|is organized|will)|compiled from|generated from|was added to replace|in this (?:article|post|guide),? (?:we|I|you'?ll))\b[^.!?]*/gi]},
+ {n:26,g:"F",t:"Re-explaining what the reader knows",s:2,auto:false,
+  d:"The diagnosis and the proof arrive before the decision. Lead with the decision.",
+  re:[/\b(?:as (?:you|we) (?:know|discussed|mentioned)|to recap|just to (?:recap|summarize|reiterate)|in summary,|to summarize,|as a reminder)\b[^.!?]*/gi]}
+];
+
+const GROUPS = {
+ A:["Staging instead of stating","The strongest and most frequent tells. Act on one sighting."],
+ B:["Rhythm by rule","Shape applied whether or not the meaning asks for it."],
+ C:["Inflation and borrowed authority","Ordinary facts dressed as pivotal or expert-backed."],
+ D:["Formatting by rule","Bold and title case applied to everything."],
+ E:["Leftovers from the chat and the draft","Drafting moves never meant for the reader."],
+ F:["Writing for the wrong reader","Background the reader already has, decision last."]
+};
+
+/* examples shown in the reference table */
+const EX = {
+1:["It's not just a feature, it's a shift.","State the point directly"],
+2:["\"That is the real win.\" after every section","Cut the closer that repeats the example"],
+3:["At its core, what really matters is…","Replace the saying with the claim"],
+4:["Let's dive in. Here's the thing.","Remove the run-up and state the point"],
+5:["I'm not saying X, but…","Remove the unraised objection"],
+6:["innovation, inspiration, and insights","Use the number of items the meaning needs"],
+7:["She noted… She noted… She filed…","Merge the sentences or change the subject"],
+8:["institutions—not the people—yet this—","Periods, commas, colons, parentheses"],
+9:["could potentially possibly be argued","Keep only qualifiers the source supports"],
+10:["the report is high-quality","Hyphen before the noun only"],
+11:["No configuration file needed","Name the actor"],
+12:["delve… testament… landscape…","Use plain words"],
+13:["marking a pivotal moment","Keep the fact, drop the significance"],
+14:["associated with the leadership of","Name the relationship"],
+15:["…, symbolizing a new era","Keep only what the source supports"],
+16:["nestled within the breathtaking region","State what the thing is"],
+17:["Experts believe… cited in NYT, BBC","Name a real source and what it said"],
+18:["serves as… features… boasts","is… has"],
+19:["**Performance:** Performance improved","Remove the bold; turn labels into prose"],
+20:["🚀 Launch Phase: Strategic Partnerships","Sentence case, no emoji"],
+21:["said \u201Cthe project\u201D","said \"the project\""],
+22:["Great question! … I hope this helps!","Remove the wrapper, keep the content"],
+23:["While details are limited, it appears…","State what the source does not show"],
+24:["## Performance → \"Performance matters.\"","Let the heading do the work"],
+25:["The table below compares…","Describe the subject"],
+26:["A reply that proves the plan before deciding","Lead with the decision"]
+};
+
+/* ============================================================
+   ACADEMIC SET — Imbad0202/academic-research-skills
+   Writing Quality Check + claim-strength ladder + protected hedges
+   ============================================================ */
+const TERMS = {
+ delve:["examine","A"],tapestry:["network","A"],landscape:["field","A"],pivotal:["important","A"],
+ crucial:["essential","A"],foster:["promote","A"],showcase:["demonstrate","A"],testament:["evidence","A"],
+ navigate:["manage","A"],leverage:["use","A"],realm:["domain","A"],embark:["begin","A"],
+ underscore:["emphasize","A"],multifaceted:["complex","A"],nuanced:["subtle","A"],
+ comprehensive:["thorough","A"],robust:["reliable","A"],intricate:["complex","A"],
+ cornerstone:["foundation","A"],paradigm:["framework","A"],synergy:["interaction","A"],
+ holistic:["integrated","A"],streamline:["simplify","A"],"cutting-edge":["recent","A"],
+ groundbreaking:["novel","A"]
+};
+/* discipline exemptions — a flagged term that is standard terminology is exempt */
+const EXEMPT = {
+ general:[], stats:["robust","comprehensive"], eco:["landscape","navigate"],
+ phil:["paradigm","realm"], cs:["robust","paradigm","streamline","cutting-edge"],
+ med:["robust","comprehensive","holistic"]
+};
+let DISC="general";
+const exempt=w=>EXEMPT[DISC].includes(w);
+
+const A = [
+ {n:1,g:"A",t:"Imprecise or overused terms",s:2,auto:true,
+  d:"Not banned — ask whether it is the most precise word here. Standard terminology in your discipline is exempt.",
+  re:[],custom:"terms"},
+ {n:2,g:"B",t:"Throat-clearing openers",s:3,auto:true,
+  d:"Wording that delays the subject. Delete it and start with the claim.",
+  re:[/\b(?:in the realm of|it is important to note that|it'?s important to note that|it is worth mentioning that|it is worth noting that|it should be noted that|as a matter of fact|it goes without saying that|when it comes to|at the end of the day|with that being said|in today'?s rapidly evolving|this serves as a testament to)\b/gi]},
+ {n:3,g:"B",t:"Meta-commentary instead of content",s:2,auto:false,
+  d:"A sentence describing what the paper will do rather than doing it. Introduction roadmap sentences are standard and stay.",
+  re:[/\b(?:this (?:section|chapter|paper|study) will (?:discuss|examine|explore|present)|the following (?:paragraph|section) (?:examines|discusses|presents)|we now turn (?:our attention )?to|having (?:discussed|examined)[^.!?]*, we now|in what follows,? (?:we|I))\b[^.!?]*/gi]},
+ {n:4,g:"C",t:"Wordy phrases",s:2,auto:true,
+  d:"Long forms with short equivalents. Shorter is clearer at the same meaning.",
+  re:[/\b(?:in order to|due to the fact that|a large number of|at the present time|in the event that|has the ability to|with regard to|in spite of the fact that|conduct(?:ed)? an investigation of|for the purpose of|in the near future|a majority of)\b/gi]},
+ {n:5,g:"C",t:"Vague quantifiers and unsourced appeals",s:3,auto:false,
+  d:"Replace with the number, the date, or the citation. \"Many studies\" becomes \"several studies (Chen, 2023; Smith, 2024)\".",
+  re:[/\b(?:many studies|some researchers|numerous scholars|much of the literature|a significant impact|in recent years|it is well known that|widely recognized|a growing body of (?:work|literature|research))\b/gi]},
+ {n:6,g:"D",t:"Rule-of-three compulsion",s:2,auto:false,
+  d:"Every list arriving as a trio. Use as many points as the evidence warrants — two is fine, five is fine.",
+  re:[],custom:"triads"},
+ {n:7,g:"D",t:"Synonym cycling",s:1,auto:false,
+  d:"Switching terms for one construct to avoid repetition. Consistent terminology is a virtue here.",
+  re:[],custom:"synonyms"},
+ {n:8,g:"D",t:"Binary contrast overuse",s:1,auto:false,
+  d:"A dichotomy imposed where the relationship is continuous. Keep contrasts the evidence supports.",
+  re:[/\bnot (?:just|only|merely|simply) [^.!?,;]{2,60}?,? but\b/gi,
+      /\bon the one hand\b[^.!?]*\bon the other hand\b/gi,
+      /\brather than (?:a|an|merely|simply)\b[^.!?,;]{2,50}/gi]},
+ {n:9,g:"D",t:"Mirror structure and repeated openings",s:2,auto:false,
+  d:"Every section built to the same template, or three sentences running the same shape.",
+  re:[],custom:"openings"},
+ {n:10,g:"E",t:"Claim-strength: causal language",s:3,auto:false,
+  d:"Top-rung verbs assert causation. Check the design supports the rung — an observational design cannot establish it.",
+  re:[/\b(?:prove[sd]?|demonstrates? that|cause[sd]?|determine[sd]?|establish(?:es|ed)? that|lead(?:s|ing)? to|result(?:s|ed) in|drive[sd]?|ensures?)\b/gi]},
+ {n:11,g:"E",t:"Overclaim: unhedged absolutes",s:3,auto:false,
+  d:"A claim with no bound on it. Add the scope the evidence actually covers, or soften the verb.",
+  re:[/\b(?:always|never|all studies|every study|undoubtedly|obviously|clearly shows?|without a doubt|unquestionably|definitively|conclusively|universally)\b/gi]},
+ {n:12,g:"E",t:"Authority without a citation",s:3,auto:false,
+  d:"An appeal to the literature with nothing attached. Name the source, or drop the claim.",
+  re:[],custom:"uncited"},
+ {n:13,g:"F",t:"Undefined or re-defined acronyms",s:2,auto:false,
+  d:"Give the full form at first use — randomized controlled trial (RCT) — then the acronym alone. Define once per scope.",
+  re:[],custom:"acronyms"},
+ {n:14,g:"F",t:"Em dashes and semicolons",s:1,auto:false,
+  d:"Does the aside clarify the argument or interrupt it? Quotes keep their original punctuation.",
+  re:[/\s[—–]\s?|\s?[—–]\s/g,/;\s/g]},
+ {n:15,g:"F",t:"Tense drift in Methods and Results",s:1,auto:false,
+  d:"Methods and Results report completed work in the past tense. Discussion interprets in the present.",
+  re:[],custom:"tense"},
+ {n:16,g:"F",t:"Non-academic register",s:2,auto:true,
+  d:"Contractions, intensifiers and colloquialisms. Formal register carries the claim better.",
+  re:[/\b(?:don'?t|doesn'?t|didn'?t|isn'?t|aren'?t|wasn'?t|weren'?t|can'?t|won'?t|it'?s|that'?s|there'?s|we'?ve|they'?re|hasn'?t|haven'?t|wouldn'?t|shouldn'?t|couldn'?t)\b/gi,
+      /\b(?:a lot of|lots of|kind of|sort of|really|very very|huge|stuff|things like that|big time|pretty much)\b/gi,
+      /!(?!=)/g]}
+];
+const AGROUPS = {
+ A:["Term precision","Flagged terms are prompts for judgment, never vocabulary bans."],
+ B:["Throat-clearing and meta-commentary","Wording that delays the subject or narrates the paper."],
+ C:["Conciseness and specificity","Long forms with short equivalents; vagueness where a number belongs."],
+ D:["Structure patterns","Shape applied by habit rather than by the argument."],
+ E:["Claims and evidence","Where the prose claims more than the design supports."],
+ F:["Mechanics and register","Acronyms, punctuation, tense, formality."]
+};
+const AEX = {
+1:["delve, landscape, robust, showcase","examine, field, reliable, demonstrate"],
+2:["It is important to note that…","Delete — the content speaks for itself"],
+3:["This section will discuss…","Just discuss it"],
+4:["due to the fact that","because"],
+5:["many studies show a significant impact","several studies (Chen, 2023) report a 23% increase"],
+6:["exactly three sub-points, every time","As many as the evidence warrants"],
+7:["students → learners → participants","One term per construct"],
+8:["not X but Y; on the one hand…","State the supported relationship"],
+9:["Every section: topic → 3 points → synthesis","Let structure follow content"],
+10:["X causes Y / proves that","Match the verb to the design"],
+11:["clearly shows, always, undoubtedly","Bound the claim to the evidence"],
+12:["Studies show that… (no citation)","Name the source"],
+13:["RCT used before it is defined","randomized controlled trial (RCT)"],
+14:["clause—aside—clause; chained;","Commas, parentheses, or a period"],
+15:["Methods: \"data are collected\"","\"Data were collected\""],
+16:["It's a lot of really big effects!","It is a substantial effect."]
+};
+const ALLOW_ACR=["DNA","RNA","PhD","DOI","ISBN","ISSN","URL","PDF","HTML","XML","JSON","CSV","API","FAQ","CEO","USA","UK","US","EU","UN","WHO","OECD","AI","ML","NLP","GPU","CPU","RAM","SQL","HTTP","HTTPS","PDFs","IEEE","ACM","APA","MLA","SD","SE","CI","OK","TV","ID"];
+
+const ACA_TERM_FIX = Object.entries(TERMS).map(([w,v])=>{
+  const stem=w.replace(/-/g,"\\-");
+  return {w, rx:new RegExp("\\b"+stem+"(s|d|es|ed|ing|ly)?\\b","gi"), rep:v[0]};
+});
+const WORDY_FIX = [
+ [/\bin order to\b/gi,"to"],[/\bdue to the fact that\b/gi,"because"],
+ [/\ba large number of\b/gi,"many"],[/\ba majority of\b/gi,"most"],
+ [/\bat the present time\b/gi,"currently"],[/\bin the event that\b/gi,"if"],
+ [/\bhas the ability to\b/gi,"can"],[/\bhave the ability to\b/gi,"can"],
+ [/\bwith regard to\b/gi,"regarding"],[/\bin spite of the fact that\b/gi,"although"],
+ [/\bconducted an investigation of\b/gi,"investigated"],[/\bconduct an investigation of\b/gi,"investigate"],
+ [/\bfor the purpose of\b/gi,"to"],[/\bin the near future\b/gi,"soon"]
+];
+const THROAT_FIX = [
+ [/\bit is important to note that\s*/gi,""],[/\bit'?s important to note that\s*/gi,""],
+ [/\bit is worth (?:noting|mentioning) that\s*/gi,""],[/\bit should be noted that\s*/gi,""],
+ [/\bit goes without saying that\s*/gi,""],[/\bas a matter of fact,?\s*/gi,""],
+ [/\bin the realm of\b/gi,"in"],[/\bwhen it comes to\b/gi,"for"],
+ [/\bat the end of the day,?\s*/gi,""],[/\bwith that being said,?\s*/gi,"However, "],
+ [/\bin today'?s rapidly evolving [a-z ]*?,?\s*/gi,""],
+ [/\bthis serves as a testament to\b/gi,"this demonstrates"]
+];
+/* apostrophe is mandatory here: "we're" must never match "were", nor "it's" match "its" */
+const CONTRACT_FIX = [
+ [/\bdon['’]t\b/gi,"do not"],[/\bdoesn['’]t\b/gi,"does not"],[/\bdidn['’]t\b/gi,"did not"],
+ [/\bisn['’]t\b/gi,"is not"],[/\baren['’]t\b/gi,"are not"],[/\bwasn['’]t\b/gi,"was not"],
+ [/\bweren['’]t\b/gi,"were not"],[/\bcan['’]t\b/gi,"cannot"],[/\bwon['’]t\b/gi,"will not"],
+ [/\bhasn['’]t\b/gi,"has not"],[/\bhaven['’]t\b/gi,"have not"],[/\bwouldn['’]t\b/gi,"would not"],
+ [/\bshouldn['’]t\b/gi,"should not"],[/\bcouldn['’]t\b/gi,"could not"],
+ [/\bit['’]s\b/gi,"it is"],[/\bthat['’]s\b/gi,"that is"],[/\bthere['’]s\b/gi,"there is"],
+ [/\bwe['’]ve\b/gi,"we have"],[/\bthey['’]re\b/gi,"they are"],[/\bwe['’]re\b/gi,"we are"],
+ [/\ba lot of\b/gi,"many"],[/\blots of\b/gi,"many"],[/\bkind of\b/gi,"somewhat"],
+ [/\bsort of\b/gi,"somewhat"],[/\bpretty much\b/gi,"largely"],[/\bhuge\b/gi,"substantial"]
+];
+/* hedges are never edited — see shared/references/protected_hedging_phrases.md */
+const HEDGE = /\b(?:may|might|could|suggests?|indicates?|appears? to|is consistent with|tentative|preliminary|exploratory|in (?:our|this) sample|for this cohort|under the conditions tested|within the scope of|to our knowledge)\b/gi;
+const LADDER = [
+ ["is consistent with / may suggest",/\b(?:is consistent with|may suggest|might indicate)\b/gi],
+ ["is associated with / correlates",/\b(?:is associated with|associated with|correlates? with|relates? to)\b/gi],
+ ["predicts",/\bpredicts?\b/gi],
+ ["contributes to",/\bcontributes? to\b/gi],
+ ["affects / influences / leads to",/\b(?:affects?|influences?|leads? to|shapes?|results? in)\b/gi],
+ ["causes / demonstrates / proves",/\b(?:causes?|determines?|demonstrates? that|proves?|establishes? that)\b/gi]
+];
+const SYN_FAMILIES = [
+ ["students","learners","participants","subjects","respondents","pupils"],
+ ["firms","companies","organizations","organisations","businesses","enterprises"],
+ ["method","approach","technique","procedure","strategy"],
+ ["study","research","investigation","inquiry","analysis"]
+];
+const CITE = /\([A-Z][A-Za-zÀ-ɏ'’\-]+(?:\s+(?:et al\.|and|&)[^)]*)?,?\s*(?:19|20)\d{2}[a-z]?\)|\[\d{1,3}\]|\(\s*(?:19|20)\d{2}\s*\)/;
+
+/* ---------- academic custom detectors ---------- */
+function findTerms(text){
+  const out=[];
+  for(const t of ACA_TERM_FIX){
+    if(exempt(t.w)) continue;
+    t.rx.lastIndex=0; let m,g=0;
+    while((m=t.rx.exec(text))!==null && g++<200) out.push({start:m.index,end:m.index+m[0].length,text:m[0]+" → "+t.rep});
+  }
+  return out;
+}
+function findSynonyms(text){
+  const out=[]; const paras=text.split(/\n\s*\n/); let base=0;
+  for(const para of paras){
+    const low=para.toLowerCase();
+    for(const fam of SYN_FAMILIES){
+      const seen=fam.filter(w=>new RegExp("\\b"+w+"\\b").test(low));
+      if(seen.length>=3){
+        const i=low.indexOf(seen[0]);
+        if(i>-1) out.push({start:base+i,end:base+i+seen[0].length,text:seen.join(" / ")});
+      }
+    }
+    base+=para.length+2;
+  }
+  return out;
+}
+function findUncited(text){
+  const out=[];
+  for(const s of splitSentences(text)){
+    if(/\b(?:studies (?:show|suggest|indicate)|research (?:shows|suggests|indicates)|experts? (?:agree|argue|believe)|scholars (?:argue|note)|it is (?:widely|well) (?:known|recognized|established)|evidence suggests|prior work (?:shows|has shown))\b/i.test(s.text)
+       && !CITE.test(s.text)){
+      out.push({start:s.start,end:s.start+Math.min(s.text.length,110),text:s.text.trim().slice(0,70)});
+    }
+  }
+  return out;
+}
+function findTense(text){
+  const out=[]; const lines=text.split("\n"); let pos=0, zone=null;
+  for(const L of lines){
+    const h=L.match(/^#{1,6}\s+(.*\S)\s*$/);
+    if(h){
+      const t=h[1].toLowerCase();
+      zone=/method|materials|procedure|result|finding|analysis/.test(t)
+          ? (/discussion|conclusion/.test(t)?null:"past") : null;
+    } else if(zone==="past" && L.trim()){
+      const rx=/\b(?:data are|data is|we collect|we analyze|we analyse|we conduct|participants are|the analysis (?:reveals|shows|demonstrates)|results (?:show|reveal|indicate)\b)/gi;
+      let m; while((m=rx.exec(L))!==null) out.push({start:pos+m.index,end:pos+m.index+m[0].length,text:m[0]});
+    }
+    pos+=L.length+1;
+  }
+  return out;
+}
+const ENTITY=/^(?:plc|PLC|Plc|Ltd|Limited|Inc|LLC|LLP|Corp|Co|Company|Group|Holdings|University|College|Institute|Hospital|Bank|Ministry|Department|Foundation|Trust|Partners|Technologies|Systems|Solutions)\b/;
+let IGNORE_NAMES=[];
+function acronymReport(text){
+  const body=text.replace(/```[\s\S]*?```/g,"");
+  const defined={}, firstUse={}, counts={};
+  let m;
+  const defRx=/\(\s*([A-Z][A-Z0-9\-]{1,7})s?\s*\)/g;
+  while((m=defRx.exec(body))!==null){ defined[m[1]]=(defined[m[1]]||0)+1; }
+  const useRx=/\b([A-Z][A-Z0-9]{1,6})\b/g;
+  while((m=useRx.exec(body))!==null){
+    const a=m[1];
+    if(ALLOW_ACR.includes(a)||IGNORE_NAMES.includes(a)) continue;
+    /* a proper name, not an acronym awaiting its expansion */
+    const after=body.slice(m.index+a.length).replace(/^[\s,]+/,"");
+    if(ENTITY.test(after)) continue;                       // TAB plc, ACME Ltd
+    if(/^[A-Z][A-Z0-9]{1,6}\b/.test(after)) continue;       // TAB NEXUS
+    if(/^(?:19|20)\d{2}\b/.test(after)) continue;          // NEXUS 2032
+    const prev=body.slice(0,m.index).match(/([A-Za-z][\w'’-]*)\s+$/);
+    if(prev && /^[A-Z][A-Z0-9]{1,6}$/.test(prev[1])) continue;
+    const line=body.slice(body.lastIndexOf("\n",m.index)+1, body.indexOf("\n",m.index)<0?body.length:body.indexOf("\n",m.index));
+    if(/^#{1,6}\s/.test(line.trim())) continue;                 // headings
+    if(line.replace(/[^A-Za-z]/g,"").length>3 && line===line.toUpperCase()) continue; // all-caps line
+    counts[a]=(counts[a]||0)+1;
+    if(firstUse[a]===undefined) firstUse[a]=m.index;
+  }
+  const undef=[], redef=[];
+  for(const a of Object.keys(counts)){
+    const d=defined[a]||0;
+    if(d===0) undef.push({a,n:counts[a],at:firstUse[a]});
+    else if(d>1) redef.push({a,n:d,at:firstUse[a]});
+  }
+  return {undef,redef,all:Object.keys(counts).length};
+}
+function ladderReport(text){
+  return LADDER.map(([label,rx],i)=>{
+    rx.lastIndex=0; const hits=(text.match(rx)||[]);
+    return {rung:i+1,label,n:hits.length,sample:hits.slice(0,3)};
+  }).filter(r=>r.n);
+}
+function hedgeCount(text){ HEDGE.lastIndex=0; return (text.match(HEDGE)||[]).length; }
+
+/* ---------- word-level rewrite maps ---------- */
+const WORD_FIX = [
+ [/\bdelve into\b/gi,"look at"],[/\bdelve\b/gi,"look"],[/\bdeep dive into\b/gi,"look closely at"],
+ [/\bintricacies\b/gi,"details"],[/\bintricate\b/gi,"complex"],
+ [/\bmeticulously\b/gi,"carefully"],[/\bmeticulous\b/gi,"careful"],
+ [/\bpivotal\b/gi,"important"],[/\bcrucial\b/gi,"important"],
+ [/\brobust\b/gi,"strong"],[/\bshowcases\b/gi,"shows"],[/\bshowcase\b/gi,"show"],[/\bshowcased\b/gi,"showed"],
+ [/\b(?:serves?|stands?|stood) as a testament to\b/gi,"shows"],[/\bis a testament to\b/gi,"shows"],
+ [/\ba testament to\b/gi,"a sign of"],[/\btestament\b/gi,"sign"],
+ [/\bunderscores\b/gi,"shows"],[/\bunderscore\b/gi,"show"],[/\bunderscoring\b/gi,"showing"],
+ [/\bgarnered\b/gi,"got"],[/\bgarner\b/gi,"get"],
+ [/\bbolstered\b/gi,"supported"],[/\bbolster\b/gi,"support"],
+ [/\benhanced\b/gi,"improved"],[/\benhance\b/gi,"improve"],[/\benhancement\b/gi,"improvement"],
+ [/\bleveraged\b/gi,"used"],[/\bleverages\b/gi,"uses"],[/\bleverage\b/gi,"use"],[/\bleveraging\b/gi,"using"],
+ [/\butilized\b/gi,"used"],[/\butilizes\b/gi,"uses"],[/\butilize\b/gi,"use"],[/\butilizing\b/gi,"using"],
+ [/\bi'?m (?:thrilled|excited|delighted|pleased) to (?:announce|share|introduce) that\s+/gi,""],
+ [/\b(?:a myriad of|a plethora of|a wide (?:range|array|variety) of|a diverse array of)\b/gi,"many"],
+ [/\bin order to\b/gi,"to"],[/\bdue to the fact that\b/gi,"because"],
+ [/\bit is important to note that\b/gi,""],[/\bit'?s worth noting that\b/gi,""],
+ [/\bseamlessly\b/gi,"smoothly"],[/\bseamless\b/gi,"smooth"],
+ [/\bAdditionally,\s*/g,""],[/\bFurthermore,\s*/g,""],[/\bMoreover,\s*/g,""],
+ [/\bin today'?s (?:fast-?paced|ever-?changing|digital|modern) (?:world|landscape|era|business environment)\b/gi,"now"],
+ [/\bthe (?:current |evolving )?landscape of\b/gi,""],[/\bin the realm of\b/gi,"in"],
+ [/\bgame-?chang(?:er|ing)\b/gi,"big change"],[/\brevolutionize[sd]?\b/gi,"change"],
+ [/\bunparalleled\b/gi,"unmatched"],[/\bstate-of-the-art\b/gi,"current"],
+ [/\bnestled (?:in|within)\b/gi,"in"],[/\bin the heart of\b/gi,"in"],
+ [/\bbreathtaking\b/gi,""],[/\bstunning\b/gi,""],[/\brenowned\b/gi,"well known"],
+ [/\bempowers?\b/gi,"lets"],[/\bharness(?:es|ing)?\b/gi,"use"],[/\belevates?\b/gi,"improves"]
+];
+const BE_FIX = [
+ [/\bserves as\b/gi,"is"],[/\bserve as\b/gi,"are"],[/\bstands as\b/gi,"is"],
+ [/\bfunctions as\b/gi,"is"],[/\boperates as\b/gi,"is"],
+ [/\brepresents an?\b/gi,"is a"],[/\bboasts\b/gi,"has"],
+ [/\bfeatures (a|an|the)\b/gi,"has $1"],[/\bmaintains (a|an|the)\b/gi,"keeps $1"]
+];
+const QUAL_FIX = [
+ [/\bcould potentially\b/gi,"could"],[/\bmight potentially\b/gi,"might"],[/\bmay potentially\b/gi,"may"],
+ [/\bmight arguably\b/gi,"might"],[/\bcould arguably\b/gi,"could"],
+ [/\bit'?s also possible that\b/gi,"possibly"],[/\bit could be argued that\b/gi,""],
+ [/\bquite possibly\b/gi,"possibly"],[/\bto be fair,\s*/gi,""],[/\bin some cases it may\b/gi,"it may"]
+];
+const KILL_SENT = [
+ /^(?:great question|of course|certainly|absolutely|sure thing)[!.,]/i,
+ /\bi hope this helps\b/i,/\blet me know if\b/i,/\bwould you like me to\b/i,
+ /\bwant me to\b/i,/\bshould i continue\b/i,/\bfeel free to (?:ask|reach out)\b/i,
+ /\bas an ai(?: language model)?\b/i,/\bi'?d be happy to help\b/i,
+ /^(?:let that sink in|read that again|that is the real win|that'?s the real win|that distinction matters|it'?s that simple|and that changes everything)[.!]?$/i,
+ /^(?:this|that) (?:shows|demonstrates|highlights|underscores) the (?:importance|value|power|need)\b/i,
+ /^(?:overall|ultimately|in the end|at the end of the day)[,:]/i,
+ /\bthe future looks bright\b/i,/\bexciting times ahead\b/i
+];
+const RUNUP = [
+ /^(?:let'?s dive in|let'?s explore|let'?s break (?:this|it) down|here'?s what you need to know|now let'?s look at|without further ado|buckle up)[,.:!]?\s*/i,
+ /^(?:here'?s the thing|the thing is|let'?s be honest|real talk|honestly\??|look|listen|heads up|quick note)[,.:!]?\s*/i
+];
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{1F1E6}-\u{1F1FF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/gu;
+
+/* capitalize sentence starts without wrecking et al., e.g., Fig. */
+const ABBR=/\b(?:al|e\.g|i\.e|cf|vs|etc|fig|figs|no|nos|dr|prof|eds?|pp|vol|ch|sec|approx|cal|est|resp)\.$/i;
+function sentenceCase(t){
+  t=t.replace(/(^|\n)(\s*)([a-z])/g,(m,p,sp,c)=>p+sp+c.toUpperCase());
+  return t.replace(/([.!?])(\s+)([a-z])/g,(m,d,sp,c,off,str)=>
+    ABBR.test(str.slice(Math.max(0,off-8),off+1)) ? m : d+sp+c.toUpperCase());
+}
+
+/* ---------- structural signals ---------- */
+const STOPHEAD=/^(?:with|from|that|this|than|then|when|into|over|under|about|their|there|these|those|they|your|been|being|have|has|was|were|will|would|could|should|upon|after|before|while|across|through|against|between|within|without|around)$/i;
+const CLAUSE="while|which|that|to|for|in|on|at|across|through|and|or|but|so|since|because|as|with|without|rather|before|after|during|when|whereas";
+/* item three must not swallow the clause that follows the list */
+const TRIAD=new RegExp("\\b([\\w'’-]+(?:\\s[\\w'’-]+){0,3}),\\s([\\w'’-]+(?:\\s[\\w'’-]+){0,3}),?\\s+(?:and|or)\\s+([\\w'’-]+(?:\\s(?!(?:"+CLAUSE+")\\b)[\\w'’-]+){0,3})","g");
+const STACK=/\b([a-z]{5,}(?:ed|ing|ive|al|ic|ous|able|ible|ant|ent|ary))\s+([a-z]{3,}(?:\s+[a-z]{3,})?(?:s|es|ion|ions|ment|ments|ity|ities|ness|ance|ence|ing|ure|y))\b/g;
+
+function findTriads(text){
+  const out=[]; TRIAD.lastIndex=0; let m,g=0;
+  while((m=TRIAD.exec(text))!==null && g++<300){
+    if(/\b(?:and|or)\b/.test(m[1]+" "+m[2])) continue;
+    out.push({start:m.index,end:m.index+m[0].length,text:m[0]});
+  }
+  return out;
+}
+function findStacks(text){
+  const out=[]; STACK.lastIndex=0; let m,g=0;
+  while((m=STACK.exec(text))!==null && g++<300){
+    if(STOPHEAD.test(m[2].split(/\s+/)[0])) continue;
+    out.push({start:m.index,end:m.index+m[0].length,text:m[0]});
+  }
+  return out;
+}
+function shapeSig(s){
+  const w=words(s);
+  const hasList=/,[^,]+,|\b[\w'’-]+,\s[\w'’-]+(?:\s[\w'’-]+){0,3}\s+(?:and|or)\b/.test(s)?"L":"-";
+  return hasList+Math.round(w/6);
+}
+function findShapeRuns(text){
+  const sents=splitSentences(text).filter(s=>words(s.text)>4);
+  const out=[]; let run=[];
+  const flush=()=>{
+    /* three or more sentences of the same build; short sentences are exempt,
+       uniform short prose is a human habit, not a machine one */
+    if(run.length>=3 && Math.round(words(run[0].text)/6)>=2)
+      out.push({start:run[0].start,end:run[run.length-1].end,
+        text:run.length+" sentences of the same build ("+shapeSig(run[0].text)+")"});
+    run=[];
+  };
+  for(const s of sents){
+    const sig=shapeSig(s.text);
+    if(run.length && shapeSig(run[run.length-1].text)===sig) run.push(s);
+    else { flush(); run=[s]; }
+  }
+  flush();
+  return out;
+}
+
+/* ---------- scanner ---------- */
+function words(t){return (t.trim().match(/[A-Za-z0-9'’-]+/g)||[]).length;}
+
+function scan(text,mode){
+  const SET = (mode||MODE)==="academic" ? A : P;
+  const findings=[], counts={};
+  for(const p of SET){
+    const hits=[];
+    for(const rx of p.re){
+      rx.lastIndex=0; let m, guard=0;
+      while((m=rx.exec(text))!==null && guard++<400){
+        if(m[0].length===0){rx.lastIndex++;continue;}
+        hits.push({start:m.index,end:m.index+m[0].length,text:m[0]});
+      }
+    }
+    if(p.custom==="triads"){ const t=findTriads(text); if(t.length>=2) hits.push(...t); }
+    if(p.custom==="openings"){ hits.push(...findRepeatOpenings(text), ...findShapeRuns(text)); }
+    if(p.custom==="headecho") hits.push(...findHeadEcho(text));
+    if(p.custom==="terms")    hits.push(...findTerms(text));
+    if(p.custom==="synonyms") hits.push(...findSynonyms(text));
+    if(p.custom==="uncited")  hits.push(...findUncited(text));
+    if(p.custom==="tense")    hits.push(...findTense(text));
+    if(p.custom==="acronyms"){
+      const r=acronymReport(text);
+      r.undef.forEach(u=>hits.push({start:u.at,end:u.at+u.a.length,text:u.a+" (never defined, "+u.n+"×)"}));
+      r.redef.forEach(u=>hits.push({start:u.at,end:u.at+u.a.length,text:u.a+" (defined "+u.n+"× in one scope)"}));
+    }
+    if(hits.length){
+      hits.sort((a,b)=>a.start-b.start);
+      findings.push({p,hits});
+      counts[p.n]=hits.length;
+    }
+  }
+  // weak-alone rule: a strength-1 pattern only counts when other tells share the text
+  const companions = findings.filter(f=>f.p.s>1).length;
+  findings.forEach(f=> f.dormant = (f.p.s===1 && companions===0));
+  findings.sort((a,b)=> b.p.s-a.p.s || a.p.n-b.p.n);
+  return findings;
+}
+
+function findRepeatOpenings(text){
+  const out=[]; const sents=splitSentences(text);
+  let run=[];
+  const key=s=>{const w=(s.trim().match(/[A-Za-z']+/g)||[]).slice(0,2).join(" ").toLowerCase();return w;};
+  for(let i=0;i<sents.length;i++){
+    const k=key(sents[i].text);
+    if(!k){run=[];continue;}
+    if(run.length && key(run[run.length-1].text)===k) run.push(sents[i]);
+    else { if(run.length>=3) out.push({start:run[0].start,end:run[run.length-1].end,text:run[0].text.slice(0,40)+"…"}); run=[sents[i]]; }
+  }
+  if(run.length>=3) out.push({start:run[0].start,end:run[run.length-1].end,text:run[0].text.slice(0,40)+"…"});
+  return out;
+}
+
+function findHeadEcho(text){
+  const out=[]; const lines=text.split("\n"); let pos=0;
+  for(let i=0;i<lines.length;i++){
+    const L=lines[i], h=L.match(/^#{1,6}\s+(.*\S)\s*$/);
+    if(h){
+      const head=h[1].toLowerCase().replace(/[^a-z0-9 ]/g,"");
+      const headWords=head.split(/\s+/).filter(w=>w.length>3);
+      for(let j=i+1;j<Math.min(i+4,lines.length);j++){
+        const nxt=lines[j].trim(); if(!nxt) continue;
+        const low=nxt.toLowerCase();
+        if(headWords.length && headWords.every(w=>low.includes(w))){
+          const st=text.indexOf(nxt,pos+L.length);
+          if(st>-1) out.push({start:st,end:st+Math.min(nxt.length,90),text:nxt.slice(0,50)});
+        }
+        break;
+      }
+    }
+    pos+=L.length+1;
+  }
+  return out;
+}
+
+function splitSentences(text){
+  const out=[]; const rx=/[^.!?\n]+[.!?]*/g; let m;
+  while((m=rx.exec(text))!==null){
+    if(m[0].trim()) out.push({text:m[0],start:m.index,end:m.index+m[0].length});
+  }
+  return out;
+}
+
+/* ---------- rewriter: deterministic fixes only ---------- */
+function rewriteAcademic(text,o){
+  const applied=[]; const mark=n=>{if(!applied.includes(n))applied.push(n);};
+  let t=text;
+
+  if(o.quotes){ const b=t; t=t.replace(/[“”]/g,'"').replace(/[‘’]/g,"'"); if(t!==b)mark(14); }
+  if(o.bold){ const b=t; t=t.replace(/\*\*([^*\n]{1,60}?):\*\*/g,"$1:"); if(t!==b)mark(16); }
+  if(o.emoji){ const b=t; t=t.replace(EMOJI,"").replace(/ {2,}/g," "); if(t!==b)mark(16); }
+  if(o.athroat){ const b=t; for(const[rx,rep]of THROAT_FIX) t=t.replace(rx,rep); if(t!==b)mark(2); }
+  if(o.awordy){ const b=t; for(const[rx,rep]of WORDY_FIX) t=t.replace(rx,rep); if(t!==b)mark(4); }
+  if(o.aterms){
+    const b=t;
+    /* phrase forms first, so "delve into" does not become "examine into" */
+    if(!exempt("delve")) t=t.replace(/\bdelv(?:e|es|ed|ing) into\b/gi,m=>/ing/i.test(m)?"examining":/ed/i.test(m)?"examined":/es/i.test(m)?"examines":"examine");
+    if(!exempt("embark")) t=t.replace(/\bembark(?:s|ed|ing)? (?:on|upon)\b/gi,m=>/ing/i.test(m)?"beginning":/ed/i.test(m)?"began":/^embarks/i.test(m)?"begins":"begin");
+    if(!exempt("navigate")) t=t.replace(/\bnavigat(?:e|es|ed|ing) the\b/gi,m=>(/ing/i.test(m)?"managing":/ed/i.test(m)?"managed":/es/i.test(m)?"manages":"manage")+" the");
+    for(const term of ACA_TERM_FIX){
+      if(exempt(term.w)) continue;
+      t=t.replace(term.rx,(m,suf)=>{
+        let rep=term.rep;
+        if(suf){
+          if(/^(?:s|es)$/i.test(suf)) rep += /(?:s|sh|ch|x|z)$/.test(rep)?"es":"s";
+          else if(/^(?:d|ed)$/i.test(suf)) rep = /e$/.test(rep)?rep+"d":rep+"ed";
+          else if(/^ing$/i.test(suf)) rep = rep.replace(/e$/,"")+"ing";
+          else if(/^ly$/i.test(suf)) rep += "ly";
+        }
+        return /^[A-Z]/.test(m) ? rep.charAt(0).toUpperCase()+rep.slice(1) : rep;
+      });
+    }
+    if(t!==b)mark(1);
+  }
+  if(o.acontract){ const b=t; for(const[rx,rep]of CONTRACT_FIX) t=t.replace(rx,rep); if(t!==b)mark(16); }
+  if(o.adashes){ const b=t; t=t.replace(/(\w)\s*[—–]\s*(\w)/g,(m,a,c)=>a+", "+c).replace(/\s[—–]\s/g,", "); if(t!==b)mark(14); }
+
+  t=t.replace(/\b([Aa]) (?=(?:[aeiou](?!ni|ser|nit|sab|ne\b)|hour|honest))/g,(m,a)=>a+"n ")
+     .replace(/\b([Aa])n (?=(?:[bcdfgjklmnpqrstvwxyz]|u(?:ni|ser|nit)))/g,(m,a)=>a+" ")
+     .replace(/[ \t]{2,}/g," ").replace(/\s+([,.;:])/g,"$1")
+     .replace(/\n{3,}/g,"\n\n").replace(/^[ \t]+$/gm,"");
+  t=sentenceCase(t);
+  return {text:t.trim(),applied};
+}
+
+function rewrite(text,o,mode){
+  if((mode||MODE)==="academic") return rewriteAcademic(text,o);
+  const applied=[];
+  const mark=(n)=>{if(!applied.includes(n))applied.push(n);};
+  let t=text;
+
+  if(o.quotes){ const b=t; t=t.replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'"); if(t!==b)mark(21); }
+
+  if(o.heads){
+    const b=t;
+    t=t.split("\n").map(line=>{
+      const h=line.match(/^(#{1,6})\s+(.*)$/); if(!h) return line;
+      let title=h[2].replace(EMOJI,"").replace(/[→⇒▶►]/g,"").trim().replace(/\s{2,}/g," ");
+      const wds=title.split(" ");
+      if(wds.length>1 && wds.filter(w=>/^[A-Z][a-z]+$/.test(w)).length>=Math.max(2,wds.length-1)){
+        title=wds.map((w,i)=> i===0?w: (/^(?:I|AI|API|CRM|UI|UX|SQL|HTTP|PDF)$/.test(w)?w:w.toLowerCase())).join(" ");
+      }
+      return h[1]+" "+title;
+    }).join("\n");
+    if(t!==b)mark(20);
+  }
+
+  if(o.bold){
+    const b=t;
+    t=t.replace(/\*\*([^*\n]{1,60}?):\*\*/g,"$1:").replace(/^(\s*[-*]\s*)\*\*([^*\n]{1,50}?)\*\*/gm,"$1$2");
+    if(t!==b)mark(19);
+  }
+
+  if(o.emoji){ const b=t; t=t.replace(EMOJI,"").replace(/ {2,}/g," "); if(t!==b)mark(20); }
+
+  if(o.residue||o.closers){
+    const blocks=t.split(/\n/);
+    const kept=blocks.map(block=>{
+      if(!block.trim()||/^\s*(?:#{1,6}\s|```|\||\s*[-*+]\s|\d+\.\s)/.test(block)) return block;
+      const sents=block.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g)||[block];
+      const out=sents.filter(s=>{
+        const trimmed=s.trim(); if(!trimmed) return true;
+        const w=words(trimmed);
+        for(const rx of KILL_SENT){
+          if(rx.test(trimmed)){
+            const isResidue = KILL_SENT.indexOf(rx)<9;
+            if(isResidue && !o.residue) return true;
+            if(!isResidue && !o.closers) return true;
+            if(w<=14){ mark(isResidue?22:2); return false; }
+          }
+        }
+        return true;
+      });
+      return out.join("");
+    });
+    t=kept.join("\n");
+  }
+
+  if(o.runup){
+    const b=t;
+    t=t.split("\n").map(line=>{
+      let L=line, changed=false;
+      for(const rx of RUNUP){ if(rx.test(L.trimStart())){ L=L.replace(/^(\s*)/,"$1").replace(rx,""); changed=true; } }
+      if(changed && L.trim()) L=L.replace(/^(\s*)([a-z])/,(m,sp,c)=>sp+c.toUpperCase());
+      return L;
+    }).join("\n");
+    t=t.replace(/\bthe (?:hard|new|tricky|important) part is that\b/gi,"");
+    if(t!==b)mark(4);
+  }
+
+  if(o.words){ const b=t; for(const[rx,rep]of WORD_FIX) t=t.replace(rx,rep); if(t!==b)mark(12); }
+  if(o.beverbs){ const b=t; for(const[rx,rep]of BE_FIX) t=t.replace(rx,rep); if(t!==b)mark(18); }
+  if(o.quals){ const b=t; for(const[rx,rep]of QUAL_FIX) t=t.replace(rx,rep); if(t!==b)mark(9); }
+
+  if(o.dashes){
+    const b=t;
+    t=t.replace(/(\w)\s*[—–]\s*(\w)/g,(m,a,c)=>a+", "+c).replace(/\s[—–]\s/g,", ");
+    if(t!==b)mark(8);
+  }
+
+  // article agreement after word swaps (a important → an important)
+  t=t.replace(/\b([Aa]) (?=(?:[aeiou](?!ni|ser|nit|sab|ne\b)|hour|honest|honou?r))/g,(m,a)=>a+"n ")
+     .replace(/\b([Aa])n (?=(?:[bcdfgjklmnpqrstvwxyz]|u(?:ni|ser|nit)))/g,(m,a)=>a+" ");
+
+  // tidy
+  t=t.replace(/[ \t]{2,}/g," ")
+     .replace(/\s+([,.;:!?])/g,"$1")
+     .replace(/([,;:])\s*([,;:.])/g,"$2")
+     .replace(/\n{3,}/g,"\n\n")
+     .replace(/^[ \t]+$/gm,"");
+  t=sentenceCase(t);
+  return {text:t.trim(),applied};
+}
+
+/* ============================================================
+   SUGGESTIONS — alternative sentences for the judgment calls
+   ============================================================ */
+const RUNG_DOWN={
+ "causes":["is associated with","predicts","contributes to"],"cause":["are associated with","predict"],
+ "caused":["was associated with","predicted"],"determines":["predicts","is associated with"],
+ "determine":["predict","are associated with"],"determined":["predicted","was associated with"],
+ "demonstrates that":["indicates that","suggests that"],"demonstrate that":["indicate that","suggest that"],
+ "demonstrated that":["indicated that","suggested that"],
+ "proves":["indicates","supports"],"prove":["indicate","support"],"proved":["indicated","supported"],
+ "establishes that":["indicates that","is consistent with"],"established that":["indicated that"],
+ "leads to":["is associated with","contributes to"],"lead to":["are associated with","contribute to"],
+ "led to":["was associated with","contributed to"],"results in":["is associated with","contributes to"],
+ "resulted in":["was associated with"],"drives":["is associated with","contributes to"],
+ "drive":["are associated with"],"ensures":["supports"],"ensure":["support"]
+};
+const SOFTEN={"clearly shows":"indicates","clearly show":"indicate","clearly demonstrates":"indicates",
+ "always":"in every case observed here","never":"in no case observed here","undoubtedly":"","obviously":"",
+ "without a doubt":"","unquestionably":"","definitively":"","conclusively":"",
+ "universally":"across the contexts sampled","all studies":"the studies reviewed here",
+ "every study":"each study reviewed here"};
+const SPECIFY={"many studies":"several studies (Author, Year; Author, Year)",
+ "some researchers":"Author (Year) and Author (Year)","numerous scholars":"Author (Year) and Author (Year)",
+ "a significant impact":"a [N]% change","in recent years":"since [YEAR]","it is well known that":"",
+ "much of the literature":"the studies reviewed here","widely recognized":"reported by Author (Year)",
+ "a growing body of work":"recent studies (Author, Year)",
+ "a growing body of literature":"recent studies (Author, Year)",
+ "a growing body of research":"recent studies (Author, Year)"};
+
+/* a rung-down swap has to agree with any auxiliary in front of it:
+   "has resulted in" must not become "has was associated with" */
+const PARTICIPLE={"is associated with":"been associated with","are associated with":"been associated with",
+ "was associated with":"been associated with","is consistent with":"been consistent with",
+ "predicts":"predicted","predict":"predicted","contributes to":"contributed to","contribute to":"contributed to",
+ "supports":"supported","support":"supported","indicates that":"indicated that","indicate that":"indicated that",
+ "suggests that":"suggested that","suggest that":"suggested that"};
+function fitVerb(alt,prev){
+  if(!prev) return alt;
+  const p=prev.toLowerCase();
+  if(/^(?:has|have|had)$/.test(p)) return PARTICIPLE[alt]||null;
+  if(/^(?:is|are|was|were|be|been|being|to)$/.test(p)) return null;  // too tangled to swap safely
+  return alt;
+}
+function tidySent(s){
+  if(!s) return "";
+  let t=s.replace(/\s{2,}/g," ").replace(/\s+([,.;:!?])/g,"$1")
+         .replace(/^[\s,;:—–-]+/,"").replace(/,\s*([.!?])/g,"$1")
+         .replace(/\(\s*\)/g,"").replace(/\s{2,}/g," ").trim();
+  if(!t) return "";
+  t=t.replace(/^(?:is|are|was|were)\s+that\s+/i,"")
+     .replace(/^(?:that|which|and|but|so|then)\s+/i,"")
+     .replace(/^[,;:]\s*/,"");
+  if(!t) return "";
+  t=t.replace(/\b([Aa]) (?=(?:[aeiou](?!ni|ser|nit|sab|ne\b)|hour|honest))/g,(m,a)=>a+"n ")
+     .replace(/\b([Aa])n (?=(?:[bcdfgjklmnpqrstvwxyz]|u(?:ni|ser|nit)))/g,(m,a)=>a+" ")
+     .replace(/\b(and|or)\s+\1\b/gi,"$1")
+     .replace(/\s{2,}/g," ");
+  t=t.charAt(0).toUpperCase()+t.slice(1);
+  if(!/[.!?:;"'’”)\]]$/.test(t)) t+=".";
+  return t;
+}
+function stripPat(S,p){
+  let t=S;
+  for(const rx of (p.re||[])){ rx.lastIndex=0; t=t.replace(rx, p.n===14&&MODE==="academic"?", ":""); }
+  return t;
+}
+function plainPass(S){
+  let t=S;
+  if(MODE==="academic"){
+    for(const[rx,rep]of THROAT_FIX) t=t.replace(rx,rep);
+    for(const[rx,rep]of WORDY_FIX) t=t.replace(rx,rep);
+    for(const[rx,rep]of CONTRACT_FIX) t=t.replace(rx,rep);
+    for(const term of ACA_TERM_FIX){ if(!exempt(term.w)) t=t.replace(term.rx,term.rep); }
+  } else {
+    for(const[rx,rep]of WORD_FIX) t=t.replace(rx,rep);
+    for(const[rx,rep]of BE_FIX) t=t.replace(rx,rep);
+    for(const[rx,rep]of QUAL_FIX) t=t.replace(rx,rep);
+  }
+  return t;
+}
+function directClaim(S){
+  let m=S.match(/[,;]\s*(?:it'?s|it is|they'?re|they are|this is|it means)\s+(.+)$/i);
+  if(m) return "It is "+m[1].replace(/^(?:a|an|the)\b/i,x=>x.toLowerCase());
+  m=S.match(/\bbut\s+(?:it|they|this)?\s*(?:is|are)?\s*(.+)$/i); if(m) return m[1];
+  m=S.match(/\bnot (?:just|only|merely|simply)\s+(.+)$/i); if(m) return m[1];
+  return "";
+}
+const TAIL=/^(.{30,}?),\s+(?:marking|reflecting|highlighting|underscoring|showing|demonstrating|symbolizing|ensuring|emphasizing|cementing|solidifying|setting|which|while|contributing|fostering|encompassing|showcasing)\b.*$/i;
+function dropTail(S){ const m=S.match(TAIL); return m?m[1]:""; }
+function unifyTerms(S){
+  const low=S.toLowerCase();
+  for(const fam of SYN_FAMILIES){
+    const present=fam.filter(w=>new RegExp("\\b"+w+"\\b").test(low));
+    if(present.length<2) continue;
+    let first=present[0], firstAt=Infinity;
+    present.forEach(w=>{const i=low.indexOf(w); if(i<firstAt){firstAt=i;first=w;}});
+    let t=S;
+    present.filter(w=>w!==first).forEach(w=>{
+      t=t.replace(new RegExp("\\b"+w+"\\b","gi"),m=>/^[A-Z]/.test(m)?first.charAt(0).toUpperCase()+first.slice(1):first);
+    });
+    return t;
+  }
+  return "";
+}
+/* structural edits. These drop or merge content, so they are never automatic —
+   they are offered, with the full result shown, and the writer decides. */
+/* safe to drop item three only when the list clearly ends there */
+const LIST_END=new RegExp("^(?:[.,;:!?)\\]]|$|\\s+(?:"+CLAUSE+")\\b)");
+function triadToPair(S){
+  TRIAD.lastIndex=0; const m=TRIAD.exec(S);
+  if(!m) return "";
+  const w=x=>x.trim().split(/\s+/).length;
+  /* item two is the only reliably bounded one — item one grabs leftwards, item three rightwards.
+     "connected, predictive and data-driven construction organisation": item three carries the
+     head noun, so dropping it leaves a fragment. */
+  if(w(m[3])>w(m[2])+1) return "";
+  /* and the match must not stop mid-phrase: "...and safety information management limit" */
+  if(!LIST_END.test(S.slice(m.index+m[0].length))) return "";
+  return S.slice(0,m.index)+m[1]+" and "+m[2]+S.slice(m.index+m[0].length);
+}
+function triadDropped(S){
+  TRIAD.lastIndex=0; const m=TRIAD.exec(S);
+  return m?m[3]:"";
+}
+function unstack(S){
+  const hits=findStacks(S);
+  if(hits.length<2) return "";
+  let t=S;
+  hits.forEach(h=>{
+    const parts=h.text.split(/\s+/);
+    if(parts.length<2) return;
+    t=t.replace(h.text, parts.slice(1).join(" "));
+  });
+  return t;
+}
+function mergeNext(S,next){
+  if(!next) return "";
+  const a=S.trim().replace(/[.!?]+$/,""), b=next.trim();
+  if(words(a)<6||words(b)<6||words(a)+words(b)>46) return "";
+  const b2=b.replace(/^(?:Additionally|Furthermore|Moreover|In addition|Also|However|Therefore|Thus)\s*,\s*/i,"");
+  if(!b2||words(b2)<5) return "";
+  const joiner=/^(?:and|but|or)\b/i.test(b2)?", ":", and ";
+  return a+joiner+b2.charAt(0).toLowerCase()+b2.slice(1);
+}
+function splitLong(S){
+  const m=S.match(/^(.{40,}?)(?:,\s+(?:and|but|which|while)\s+|;\s+)(.{25,})$/i);
+  if(!m) return "";
+  return tidySent(m[1])+" "+tidySent(m[2]);
+}
+function swapAll(S,map){
+  let t=S;
+  for(const[k,v] of Object.entries(map)) t=t.replace(new RegExp("\\b"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),v);
+  return t;
+}
+/* a strip is only offered where the guidance is "delete it"; elsewhere the phrase needs replacing */
+const STRIPPABLE={general:[2,3,4,5,13,15,22,23,25,26],academic:[2,3,8]};
+const DANGLE=/\b(?:our|the|a|an|of|to|and|or|with|in|for|that|this|is|are|was|were|by|as|on|at|from|its|their|has|have)[.?!]$/i;
+
+function buildSuggestions(S,p,ctx){
+  const out=[]; const orig=S.trim(); const wo=words(orig);
+  const add=(label,text,extra)=>{
+    const t=tidySent(text);
+    if(!t || t===orig || out.some(o=>o.text===t) || out.length>=5) return;
+    const wt=words(t);
+    const floor=extra&&extra.merge?0:wo*0.45;   // a merge is allowed to grow, a trim is not
+    if(wt<4 || wt<floor) return;
+    if(DANGLE.test(t)) return;
+    out.push(Object.assign({label,text:t},extra||{}));
+  };
+  if(MODE==="academic"){
+    if(p.n===10){
+      const key=Object.keys(RUNG_DOWN).find(k=>new RegExp("\\b"+k+"\\b","i").test(S));
+      if(key){
+        const rx=new RegExp("(\\b[\\w'’-]+\\s+)?\\b"+key+"\\b","i");
+        const m=S.match(rx);
+        const prev=m&&m[1]?m[1].trim():"";
+        RUNG_DOWN[key].slice(0,3).forEach(alt=>{
+          const fitted=fitVerb(alt,prev);
+          if(!fitted) return;
+          add('Down a rung: "'+key+'" → "'+alt+'"',
+              S.replace(new RegExp("\\b"+key+"\\b","i"),fitted));
+        });
+      }
+    }
+    if(p.n===3)  out.push({label:"Cut this sentence",text:"",del:true});
+    if(p.n===7){ const u=unifyTerms(S); if(u) add("One term throughout", u); }
+    if(p.n===11) add("Bound the claim", swapAll(S,SOFTEN));
+    if(p.n===5)  add("Name the source or number", swapAll(S,SPECIFY));
+    if(p.n===12) add("Attach a citation", orig.replace(/([.!?]+)?$/, (m)=>" (Author, Year)"+(m||".")));
+    if(p.n===13){
+      const a=acronymReport(S).undef[0];
+      if(a) add("Define at first use", S.replace(new RegExp("\\b"+a.a+"\\b"), "[full form] ("+a.a+")"));
+    }
+    if(p.n===15) add("Past tense", S.replace(/\bdata are\b/gi,"data were").replace(/\bdata is\b/gi,"data was")
+      .replace(/\bwe (collect|analyze|analyse|conduct)\b/gi,(m,v)=>"we "+({collect:"collected",analyze:"analyzed",analyse:"analysed",conduct:"conducted"})[v.toLowerCase()])
+      .replace(/\bparticipants are\b/gi,"participants were")
+      .replace(/\b(reveals|shows|demonstrates)\b/gi,m=>({reveals:"revealed",shows:"showed",demonstrates:"demonstrated"})[m.toLowerCase()])
+      .replace(/\bresults (show|reveal|indicate)\b/gi,(m,v)=>"results "+({show:"showed",reveal:"revealed",indicate:"indicated"})[v.toLowerCase()]));
+  } else {
+    if(p.n===1){ const d=directClaim(S); if(d) add("State it directly",d); }
+    if(p.n===2||p.n===22) out.push({label:"Cut this sentence",text:"",del:true});
+    if(p.n===17) add("Name the source", S.replace(/\b(?:experts?|observers|some critics|several publications|studies|research)\s+(?:say|argue|believe|agree|show|suggest|have cited|indicates?)\b/i,"[Source] reported"));
+  }
+  if(STRIPPABLE[MODE].includes(p.n)) add("Cut the flagged phrase", stripPat(S,p));
+  add("Plain wording", plainPass(S));
+
+  /* structure: the signals the mechanical pass cannot touch */
+  const pair=triadToPair(S);
+  if(pair) add('Two items, not three — drops "'+triadDropped(S).slice(0,28)+'"', pair);
+  const un=unstack(S);
+  if(un) add("Drop the stacked modifiers", un);
+  const mg=mergeNext(S,ctx&&ctx.next);
+  if(mg) add("Merge with the next sentence", mg, {merge:ctx.next});
+
+  const dt=dropTail(S); if(dt) add("Drop the trailing clause", dt);
+  const sp=splitLong(S); if(sp && wo>24) add("Split in two",sp);
+  return out;
+}
+
+let SUGS=[], LSUGS=[], DISMISS=new Set(), HIST=[];
+
+/* one pass that both the rewrite view and the suggestion list read from */
+function collectFlagged(text){
+  const sents=splitSentences(text);
+  const lineOf=i=>{const a=text.lastIndexOf("\n",i-1)+1;const b=text.indexOf("\n",i);return text.slice(a,b<0?text.length:b);};
+  const bySent=new Map();
+  for(const f of scan(text,MODE).filter(x=>!x.dormant)){
+    for(const h of f.hits){
+      const s=sents.find(x=>h.start>=x.start && h.start<x.end);
+      if(!s) continue;
+      const key=s.text.trim();
+      if(!key || key.length<12 || DISMISS.has(key)) continue;
+      if(/^\s*(?:#{1,6}\s|```|\||\s*[-*+]\s|\d+\.\s)/.test(lineOf(s.start))) continue;
+      const idx=sents.indexOf(s);
+      const nxt=sents[idx+1];
+      const next=nxt && !/^\s*(?:#{1,6}\s|```|\||\s*[-*+]\s|\d+\.\s)/.test(lineOf(nxt.start))
+                 ? nxt.text.trim() : "";
+      const cur=bySent.get(key);
+      if(!cur || f.p.s>cur.p.s) bySent.set(key,{p:f.p,sent:key,start:s.start,end:s.end,next});
+    }
+  }
+  return [...bySent.values()];
+}
+
+/* rewrite pane: flagged sentences are clickable */
+function renderOutView(){
+  const text=$("#output").value, box=$("#outView");
+  if(!text.trim()){
+    box.innerHTML='<div class="empty">The rewrite appears here. Mechanical fixes are applied for you; underlined sentences still need a decision — click one for options.</div>';
+    return;
+  }
+  const flags=collectFlagged(text).filter(f=>buildSuggestions(f.sent,f.p,{next:f.next}).length)
+              .sort((a,b)=>a.start-b.start);
+  let out="",pos=0;
+  flags.forEach((f,i)=>{
+    const st=text.indexOf(f.sent,Math.max(pos,f.start-2));
+    if(st<0||st<pos) return;
+    out+=esc(text.slice(pos,st));
+    out+=`<span class="s-flag ${cls(f.p.s)}" data-f="${i}" title="§${f.p.n} ${esc(f.p.t)} — click for options">${esc(f.sent)}</span>`;
+    pos=st+f.sent.length;
+  });
+  out+=esc(text.slice(pos));
+  box.innerHTML=out;
+  box._flags=flags;
+}
+
+/* the popover changes height when variants arrive, so placement is recomputed, never set once */
+function placePop(){
+  const pop=$("#pop"), span=pop._span;
+  if(!span||pop.hidden) return;
+  const r=span.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight;
+  const left=Math.min(Math.max(10,r.left), Math.max(10,window.innerWidth-w-10));
+  let top=r.bottom+8;
+  if(top+h>window.innerHeight-10) top=r.top-h-8;
+  if(top<10) top=Math.max(10,Math.min(r.bottom+8, window.innerHeight-h-10));
+  pop.style.left=left+"px"; pop.style.top=top+"px";
+}
+window.addEventListener("resize",placePop);
+function closePop(){ $("#pop").hidden=true; $$(".s-flag.on").forEach(e=>e.classList.remove("on")); }
+function openPop(span,item){
+  const alts=buildSuggestions(item.sent,item.p,{next:item.next});
+  if(!alts.length){ toast("No rule-based option for this one"); return; }
+  SUGS=alts.map(a=>({orig:item.sent,...a}));
+  $("#popNum").className="num "+cls(item.p.s);
+  $("#popNum").textContent="§"+item.p.n;
+  $("#popTitle").textContent=item.p.t;
+  $("#popBody").innerHTML=alts.map((a,i)=>`<button class="sg-opt" data-i="${i}">
+      <b>${esc(a.label)}</b><span>${a.del?"<em>— removes the sentence</em>":esc(a.text)}</span></button>`).join("")+
+    (ASK?`<button class="sg-opt ask" data-ask="1"><b>Paraphrase with Claude</b>
+      <span><em>three rewrites of this sentence</em></span></button>`:"")+
+    `<button class="sg-opt keep" data-keep="1">Keep as is</button>`;
+  const pop=$("#pop"); pop.hidden=false;
+  pop._span=span; pop._sent=item.sent; pop._item=item;
+  placePop();
+  $$(".s-flag.on").forEach(e=>e.classList.remove("on"));
+  span.classList.add("on");
+}
+
+/* a click inside the popover can re-render it, detaching the clicked node — the
+   outside-click test must not depend on closest() finding its way back up to #pop */
+let POP_CLICK=false;
+document.addEventListener("click",e=>{
+  if($("#pop").hidden) return;
+  if(POP_CLICK){ POP_CLICK=false; return; }
+  if(e.target.closest("#pop")||e.target.closest(".s-flag")) return;
+  closePop();
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){closePop(); $("#aiModal").hidden=true;} });
+
+function applyChoice(s){
+  if(!s) return;
+  let v=$("#output").value;
+  const i=v.indexOf(s.orig);
+  if(i<0){ toast("That sentence changed — refreshing"); refreshOut(); return; }
+  HIST.push(v); $("#undoOut").disabled=false;
+  let tail=v.slice(i+s.orig.length);
+  if(s.merge){
+    const j=tail.indexOf(s.merge);
+    if(j>=0 && j<=6) tail=tail.slice(j+s.merge.length);
+  }
+  v=v.slice(0,i)+(s.del?"":s.text)+tail;
+  $("#output").value=v.replace(/[ \t]{2,}/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  toast(s.del?"Sentence removed":"Applied");
+  refreshOut();
+}
+function refreshOut(){ renderOutView(); renderSuggestions(); renderScoreChip(); }
+let BASE=null;
+function renderScoreChip(){
+  const chip=$("#outScore"), t=$("#output").value;
+  if(!t.trim()||BASE===null){ chip.hidden=true; return; }
+  const now=aiScore(t,MODE).pct, d=now-BASE;
+  const k=d<=-5?"dn":d>=5?"up":"flat";
+  chip.hidden=false;
+  chip.innerHTML=`${BASE} → <b class="${k}">${now}</b>${d?` <span class="${k}">(${d>0?"+":""}${d})</span>`:""}`;
+}
+
+
+function renderSuggestions(){
+  const text=$("#output").value, box=$("#sugBody");
+  if(!text.trim()){
+    box.innerHTML='<div class="empty">Sentences the rewriter will not touch on its own show up here, each with a few ways to go.</div>';
+    $("#sugMeta").textContent=""; return;
+  }
+  LSUGS=[];
+  const items=collectFlagged(text).sort((a,b)=>b.p.s-a.p.s).slice(0,8);
+  if(!items.length){
+    box.innerHTML='<div class="empty">Nothing left that needs a decision. Anything still flagged in the report is a judgment call a regex cannot make.</div>';
+    $("#sugMeta").textContent=""; return;
+  }
+  let h="";
+  items.forEach(it=>{
+    const alts=buildSuggestions(it.sent,it.p,{next:it.next});
+    if(!alts.length) return;
+    const base=LSUGS.length;
+    alts.forEach(a=>LSUGS.push({orig:it.sent,...a}));
+    h+=`<div class="sg"><div class="sg-h"><span class="num ${cls(it.p.s)}">§${it.p.n}</span>
+      <b>${esc(it.p.t)}</b></div>
+      <p class="sg-orig">${esc(it.sent.length>190?it.sent.slice(0,190)+"…":it.sent)}</p>
+      <div class="sg-opts">`+
+      alts.map((a,i)=>`<button class="sg-opt" data-i="${base+i}">
+        <b>${esc(a.label)}</b><span>${a.del?"<em>— removes the sentence</em>":esc(a.text.length>170?a.text.slice(0,170)+"…":a.text)}</span></button>`).join("")+
+      `<button class="sg-opt keep" data-keep="${esc(it.sent).replace(/"/g,"&quot;")}">Keep as is</button>
+      </div></div>`;
+  });
+  const shown=(h.match(/class="sg"/g)||[]).length;
+  box.innerHTML=h||'<div class="empty">Nothing left that a rule can propose. What the report still lists needs your judgment.</div>';
+  $("#sugMeta").textContent=shown?shown+" sentence"+(shown===1?"":"s"):"";
+}
+
+/* ---------- UI ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let FILES=[], ACTIVE=-1, LAST=[], MODE="general";
+
+/* mode switch */
+function setMode(m){
+  MODE=m;
+  $$("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  $("#discWrap").hidden = m!=="academic";
+  $("#acaNote").hidden  = m!=="academic";
+  $$("#opts .opt").forEach(el=>{ el.hidden = !(el.dataset.m==="both"||el.dataset.m===m); });
+  $("#modeLabel").textContent = m==="academic"
+    ? "Academic writing — 16 checks from Academic Research Skills"
+    : "General prose — 26 tells from Humanizer";
+  LAST=[];
+  $("#reportBody").innerHTML='<div class="empty">Scan some text and the findings show up here, strongest first.</div>';
+  $("#reportMeta").textContent=""; $("#limitNote").hidden=true;
+  $("#output").value=""; HIST=[]; DISMISS=new Set();
+  const u=$("#undoOut"); if(u) u.disabled=true;
+  $("#marked").innerHTML='<div class="empty">Nothing scanned yet.</div>';
+  refreshOut();
+  try{localStorage.setItem("hz-mode",m);}catch(e){}
+}
+
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),1900);}
+
+/* theme */
+(function(){
+  let th="light"; try{th=localStorage.getItem("hz-theme")||"light";}catch(e){}
+  document.documentElement.dataset.theme=th;
+  $("#themeBtn").onclick=()=>{
+    const n=document.documentElement.dataset.theme==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=n; try{localStorage.setItem("hz-theme",n);}catch(e){}
+  };
+})();
+
+$$("#modeSeg button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+(function(){
+  const inp=$("#ignoreNames");
+  try{ inp.value=localStorage.getItem("hz-ignore")||""; }catch(e){}
+  const sync=()=>{ IGNORE_NAMES=inp.value.split(/[,\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);
+    try{localStorage.setItem("hz-ignore",inp.value);}catch(e){} };
+  sync();
+  inp.addEventListener("input",()=>{ clearTimeout(window._in); window._in=setTimeout(()=>{sync();
+    if($("#input").value.trim()&&LAST.length) $("#runBtn").click(); },600); });
+})();
+$("#discipline").onchange=e=>{ DISC=e.target.value; if($("#input").value.trim()&&LAST.length) $("#runBtn").click(); };
+
+/* tabs */
+$$(".tab").forEach(b=>b.onclick=()=>{
+  $$(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* ---------- attachments ---------- */
+const drop=$("#drop"), fileInput=$("#fileInput");
+drop.onclick=()=>fileInput.click();
+fileInput.onchange=e=>{addFiles([...e.target.files]);fileInput.value="";};
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("hot");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("hot");}));
+drop.addEventListener("drop",e=>{ if(e.dataTransfer?.files?.length) addFiles([...e.dataTransfer.files]); });
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("drop",e=>e.preventDefault());
+
+async function addFiles(list){
+  for(const f of list){
+    const rec={name:f.name,size:f.size,text:"",err:null};
+    FILES.push(rec); renderFiles();
+    try{ rec.text=await readFile(f); }
+    catch(err){ rec.err=err.message||"could not read"; }
+    renderFiles();
+    if(!rec.err && ACTIVE<0) loadFile(FILES.indexOf(rec));
+  }
+}
+
+function readFile(file){
+  const name=file.name.toLowerCase();
+  if(name.endsWith(".docx")) return readZipDoc(file,"word/document.xml","w:p","w:tab");
+  if(name.endsWith(".odt"))  return readZipDoc(file,"content.xml","text:p","text:tab");
+  if(/\.(png|jpe?g|gif|webp|pdf|zip|mp4|mp3|xlsx|pptx)$/.test(name))
+    throw new Error("not a text format");
+  return file.text().then(t=>{
+    if(/\.(html?|xhtml)$/.test(name)) return htmlToText(t);
+    if(/\.rtf$/.test(name)) return t.replace(/\\'[0-9a-f]{2}/gi," ").replace(/\\[a-z]+-?\d* ?/gi,"").replace(/[{}]/g,"").trim();
+    if(t.includes("\u0000")) throw new Error("binary file");
+    return t;
+  });
+}
+
+function htmlToText(html){
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  doc.querySelectorAll("script,style,noscript").forEach(n=>n.remove());
+  doc.querySelectorAll("p,div,li,h1,h2,h3,h4,h5,h6,br,tr").forEach(n=>n.after(document.createTextNode("\n")));
+  return (doc.body?.textContent||"").replace(/\n{3,}/g,"\n\n").replace(/[ \t]{2,}/g," ").trim();
+}
+
+/* minimal zip reader: locate one entry, inflate it with DecompressionStream */
+async function readZipDoc(file,entryName,paraTag,tabTag){
+  const buf=await file.arrayBuffer(), dv=new DataView(buf), u8=new Uint8Array(buf);
+  let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){ if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+  if(eocd<0) throw new Error("not a valid document");
+  const count=dv.getUint16(eocd+10,true); let p=dv.getUint32(eocd+16,true);
+  const dec=new TextDecoder();
+  for(let i=0;i<count;i++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true);
+    const nlen=dv.getUint16(p+28,true), elen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true);
+    const lho=dv.getUint32(p+42,true);
+    const nm=dec.decode(u8.subarray(p+46,p+46+nlen));
+    if(nm===entryName){
+      const lnlen=dv.getUint16(lho+26,true), lelen=dv.getUint16(lho+28,true);
+      const start=lho+30+lnlen+lelen;
+      const raw=u8.subarray(start,start+csize);
+      let xmlBytes=raw;
+      if(method===8){
+        if(typeof DecompressionStream==="undefined") throw new Error("browser cannot unzip this");
+        const ds=new DecompressionStream("deflate-raw");
+        const blob=new Blob([raw]).stream().pipeThrough(ds);
+        xmlBytes=new Uint8Array(await new Response(blob).arrayBuffer());
+      } else if(method!==0) throw new Error("unsupported compression");
+      return xmlToText(dec.decode(xmlBytes),paraTag,tabTag);
+    }
+    p+=46+nlen+elen+clen;
+  }
+  throw new Error("no document body found");
+}
+
+function xmlToText(xml,paraTag,tabTag){
+  return xml
+    .replace(new RegExp("</"+paraTag+">","g"),"\n\n")
+    .replace(new RegExp("<"+tabTag+"\\s*/>","g"),"\t")
+    .replace(/<w:br\s*\/>|<text:line-break\s*\/>/g,"\n")
+    .replace(/<[^>]+>/g,"")
+    .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")
+    .replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(+d))
+    .replace(/\n{3,}/g,"\n\n").trim();
+}
+
+function renderFiles(){
+  const ul=$("#fileList"); ul.innerHTML="";
+  FILES.forEach((f,i)=>{
+    const li=document.createElement("li");
+    li.className="file"+(i===ACTIVE?" active":"");
+    const kb=f.size<1024?f.size+" B":(f.size/1024).toFixed(f.size>1024*100?0:1)+" KB";
+    li.innerHTML='<span class="nm"></span><span class="meta"></span><button title="Remove">×</button>';
+    li.querySelector(".nm").textContent=f.name;
+    const meta=li.querySelector(".meta");
+    if(f.err){ meta.textContent=f.err; meta.className="meta err"; }
+    else meta.textContent=f.text?kb+" · "+words(f.text).toLocaleString()+" words":"reading…";
+    li.querySelector(".nm").onclick=()=>{ if(!f.err) loadFile(i); };
+    li.querySelector("button").onclick=()=>{ FILES.splice(i,1); if(ACTIVE===i)ACTIVE=-1; else if(ACTIVE>i)ACTIVE--; renderFiles(); };
+    ul.appendChild(li);
+  });
+}
+
+function loadFile(i){
+  const f=FILES[i]; if(!f||f.err) return;
+  ACTIVE=i; $("#input").value=f.text; $("#srcTitle").textContent=f.name;
+  renderFiles(); updateStats();
+}
+
+/* ---------- run ---------- */
+$("#input").addEventListener("input",updateStats);
+function updateStats(){ $("#stats").textContent=words($("#input").value).toLocaleString()+" words"; }
+
+function opts(){ const o={}; $$("#opts input").forEach(c=>o[c.dataset.o]=c.checked); return o; }
+
+$("#runBtn").onclick=()=>{
+  const text=$("#input").value;
+  if(!text.trim()){ toast("Paste or attach some text first"); return; }
+  LAST=scan(text,MODE);
+  BASE=aiScore(text,MODE).pct;
+  renderReport(text,LAST);
+  const r=rewrite(text,opts(),MODE);
+  $("#output").value=r.text;
+  HIST=[]; DISMISS=new Set(); $("#undoOut").disabled=true;
+  $("#limitNote").hidden=false;
+  $("#limitNote").innerHTML = MODE==="academic"
+    ? `The swaps above are mechanical. What is left needs a reader: whether the claim's rung matches the design, whether each source supports the claim it is cited for, and whether a flagged term is standard in your field. Hedges were protected throughout. The <b>Agent prompt</b> tab builds that handoff.`
+    : `The mechanical fixes above are deterministic. The judgment calls — a not-X-but-Y contrast, a saying that sounds deep, a claim dressed as pivotal — need a rewrite that keeps every fact, which is what the skill itself does. The <b>Agent prompt</b> tab builds that handoff, pre-loaded with what was flagged.`;
+  $("#marked").innerHTML=highlight(text,LAST);
+  $("#output").hidden=true; $("#outView").hidden=false; $("#editToggle").textContent="Edit";
+  refreshOut();
+};
+$("#rescanOut").onclick=()=>{ if(!$("#output").value.trim()){toast("Nothing to re-scan");return;} $("#input").value=$("#output").value; $("#srcTitle").textContent="Rewrite"; updateStats(); $("#runBtn").click(); };
+$("#clearBtn").onclick=()=>{
+  $("#input").value=""; $("#output").value=""; updateStats();
+  HIST=[]; DISMISS=new Set(); $("#undoOut").disabled=true; $("#limitNote").hidden=true;
+  $("#marked").innerHTML='<div class="empty">Nothing scanned yet.</div>';
+  $("#reportBody").innerHTML='<div class="empty">Scan some text and the findings show up here, strongest first.</div>';
+  $("#reportMeta").textContent=""; refreshOut();
+};
+$("#undoOut").onclick=()=>{
+  if(!HIST.length) return;
+  $("#output").value=HIST.pop(); $("#undoOut").disabled=!HIST.length; refreshOut();
+};
+$("#output").addEventListener("input",()=>{ clearTimeout(window._ot); window._ot=setTimeout(refreshOut,700); });
+$("#copyOut").onclick=()=>copy($("#output").value);
+
+/* rewrite-pane interactions */
+$("#outView").addEventListener("click",e=>{
+  const sp=e.target.closest(".s-flag"); if(!sp) return;
+  const f=$("#outView")._flags?.[+sp.dataset.f]; if(!f) return;
+  openPop(sp,f);
+});
+$("#popX").onclick=closePop;
+$("#pop").addEventListener("click",()=>{POP_CLICK=true;},true);
+$("#popBody").addEventListener("click",e=>{
+  const btn=e.target.closest("button"); if(!btn) return;
+  const sent=$("#pop")._sent;
+  if(btn.dataset.keep){ DISMISS.add(sent); closePop(); refreshOut(); return; }
+  if(btn.dataset.ask){ paraphraseSentence(sent,$("#pop")._item); return; }
+  applyChoice(SUGS[+btn.dataset.i]); closePop();
+});
+/* edit toggle */
+$("#editToggle").onclick=()=>{
+  const ta=$("#output"), view=$("#outView"), on=ta.hidden;
+  closePop();
+  ta.hidden=!on; view.hidden=on;
+  $("#editToggle").textContent=on?"Done":"Edit";
+  if(on) ta.focus(); else refreshOut();
+};
+
+$("#sugBody").addEventListener("click",e=>{
+  const btn=e.target.closest("button"); if(!btn) return;
+  if(btn.dataset.keep!==undefined){ DISMISS.add(btn.dataset.keep); refreshOut(); return; }
+  applyChoice(LSUGS[+btn.dataset.i]);
+});
+
+/* ============================================================
+   AI DETECTOR — measures tell density, not authorship
+   ============================================================ */
+function sat(x,scale){ return Math.max(0,Math.min(100,Math.round(100*(1-Math.exp(-x/scale))))); }
+
+function aiScore(text,mode){
+  const m=mode||MODE;
+  const sents=splitSentences(text).filter(s=>s.text.trim().length>2);
+  const n=sents.length||1;
+  const w=Math.max(words(text),1);
+  const find=scan(text,m).filter(x=>!x.dormant);
+
+  /* 1. tells — share of sentences carrying one, weighted by strength */
+  const perSent=new Map(); const byPat=new Map(); let hits=0;
+  for(const f of find){
+    byPat.set(f.p,f.hits.length); hits+=f.hits.length;
+    for(const h of f.hits){
+      const s=sents.find(x=>h.start>=x.start && h.start<x.end); if(!s) continue;
+      const v=f.p.s===3?1:f.p.s===2?0.6:0.25;
+      perSent.set(s.start,Math.max(perSent.get(s.start)||0,v));
+    }
+  }
+  let sum=0; perSent.forEach(v=>sum+=v);
+  const tells=Math.max(0,Math.min(100,Math.round(100*sum/n)));
+
+  /* 2. structure — triads, modifier stacking, repeated sentence builds */
+  const tri=findTriads(text), stk=findStacks(text), shp=findShapeRuns(text);
+  const structure=sat((tri.length+stk.length*0.4+shp.length*1.5)/n,0.9);
+
+  /* 3. rhythm — uniform sentence length reads as machine-set; needs enough sentences */
+  const lens=sents.map(s=>words(s.text)).filter(x=>x>0);
+  const mean=lens.length?lens.reduce((a,b)=>a+b,0)/lens.length:0;
+  const sd=lens.length?Math.sqrt(lens.reduce((a,b)=>a+(b-mean)**2,0)/lens.length):0;
+  const cv=mean?sd/mean:0;
+  const clustered=lens.length?lens.filter(x=>Math.abs(x-mean)<=mean*0.15).length/lens.length:0;
+  const rhythm = n>=5 ? Math.round(60*Math.max(0,Math.min(1,(0.55-cv)/0.55))+40*clustered) : null;
+
+  /* 4. surface — punctuation and formatting habits */
+  const surfHits=(text.match(/[—–]/g)||[]).length
+    +(text.match(/[\u201C\u201D\u2018\u2019]/g)||[]).length
+    +(text.match(/\*\*[^*\n]{1,60}?:\*\*/g)||[]).length
+    +(text.match(EMOJI)||[]).length
+    +(text.match(/\b(?:Additionally|Furthermore|Moreover|In conclusion|Overall)\b/g)||[]).length;
+  const surface=sat(surfHits/w*100,2.2);
+
+  /* composite — a blend, with the parts shown so the number can be argued with */
+  const parts=[["tells",tells,.45],["structure",structure,.25],["rhythm",rhythm,.15],["surface",surface,.15]]
+              .filter(x=>x[1]!==null);
+  const wsum=parts.reduce((a,x)=>a+x[2],0);
+  let pct=Math.round(parts.reduce((a,x)=>a+x[1]*x[2],0)/wsum);
+  const strongN=find.filter(x=>x.p.s===3).reduce((a,x)=>a+x.hits.length,0);
+  const floor=Math.round(sat(strongN/w*100,3)*0.8);
+  pct=Math.max(pct,floor);
+
+  const top=[...byPat.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4);
+  return {pct,tells,structure,rhythm,surface,flagged:perSent.size,total:n,mean,cv,clustered,
+          hits,per100:hits/w*100,top,tri:tri.length,stk:stk.length,shp:shp.length,
+          strong:strongN,floor};
+}
+
+function paraScores(text,mode){
+  const paras=text.split(/\n\s*\n/).map(p=>p.trim()).filter(p=>words(p)>=25);
+  if(paras.length<2) return [];
+  return paras.map((p,i)=>({i:i+1,pct:aiScore(p,mode).pct,words:words(p),
+    head:p.replace(/^#{1,6}\s*/,"").slice(0,42)}));
+}
+
+function band(p){
+  if(p<18) return ["Few tells","Little here matches the patterns. That is a statement about style, not about who wrote it."];
+  if(p<38) return ["Some tells","A handful of sentences carry the habits. Worth a pass, not a rewrite."];
+  if(p<62) return ["Heavy","The habits run through most of it. A reader would notice the shape."];
+  return ["Very heavy","Nearly every sentence carries one. This reads as machine-shaped prose."];
+}
+function bar(label,val,note){
+  if(val===null) return `<div class="sig"><div class="sig-h"><b>${label}</b><em>n/a</em></div>
+    <div class="ai-bar"><i style="width:0"></i></div><span class="sig-n">${note}</span></div>`;
+  const c=val<25?"var(--ok)":val<55?"var(--mid)":"var(--strong)";
+  return `<div class="sig"><div class="sig-h"><b>${label}</b><em>${val}</em></div>
+    <div class="ai-bar"><i style="width:${val}%;background:${c}"></i></div>
+    <span class="sig-n">${note}</span></div>`;
+}
+function ring(pct,color){
+  const r=52,c=2*Math.PI*r;
+  return `<svg class="ring" width="128" height="128" viewBox="0 0 128 128" role="img"
+    aria-label="${pct} percent of sentences carry AI writing tells">
+    <circle cx="64" cy="64" r="${r}" fill="none" stroke="var(--line)" stroke-width="11"/>
+    <circle cx="64" cy="64" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"
+      stroke-dasharray="${(c*pct/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 64 64)"/>
+    <text x="64" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">${pct}%</text>
+    <text x="64" y="80" text-anchor="middle" font-size="10.5" fill="var(--ink-faint)"
+      font-family="Inter,sans-serif">style score</text></svg>`;
+}
+const REF_HUMAN="I spent Saturday rewiring the shed. Three of the sockets were daisy-chained off one spur, which explains the tripping. My uncle came over with a proper tester and we found a nicked cable behind the bench. Took four hours. The shed now has light, and I have a mild electric-shock story for the pub.";
+
+function openDetector(src,srcLabel){
+  const text=(src!==undefined&&src!==null)?src:$("#input").value;
+  if(!text.trim()){ toast("Paste or attach some text first"); return; }
+  const a=aiScore(text,MODE);
+  const [label,blurb]=band(a.pct);
+  const col=a.pct<18?"var(--ok)":a.pct<38?"var(--mid)":"var(--strong)";
+  const varLabel=a.cv<.35?"low":a.cv<.6?"moderate":"high";
+
+  let h=(srcLabel?`<p class="floor-note" style="margin-top:12px"><b>Scoring: ${esc(srcLabel)}</b></p>`:"")+
+    `<div class="ai-top">${ring(a.pct,col)}
+    <div class="ai-band"><b>${label}</b><p>${esc(blurb)}</p>
+    <p style="margin-top:6px"><b style="font-family:Inter;font-size:13px">${a.flagged} of ${a.total}</b>
+    sentences carry at least one tell${a.strong?`; ${a.strong} act-on-sight tell${a.strong===1?"":"s"} in all`:""}.</p></div></div>`;
+
+  h+=`<div class="sigs">
+    ${bar("Tells",a.tells,`${a.hits} across ${a.total} sentences, weighted by strength`)}
+    ${bar("Structure",a.structure,`${a.tri} triad${a.tri===1?"":"s"} · ${a.stk} modifier-stacked phrase${a.stk===1?"":"s"} · ${a.shp} same-build run${a.shp===1?"":"s"}`)}
+    ${bar("Rhythm",a.rhythm,a.rhythm===null?"needs five sentences or more":
+      `${varLabel} length variation (cv ${a.cv.toFixed(2)}), ${Math.round(a.clustered*100)}% clustered near the mean`)}
+    ${bar("Surface",a.surface,"dashes, curly quotes, decorative bold, emoji, stock connectives")}
+  </div>`;
+  if(a.floor>a.pct-1 && a.strong)
+    h+=`<p class="floor-note">Act-on-sight tells (§1–5) are near-conclusive on a single sighting, so they set a
+      floor of ${a.floor} under the blend.</p>`;
+
+  const paras=paraScores(text,MODE);
+  if(paras.length){
+    h+=`<div class="ai-list"><h4>Where it is heaviest</h4>`+
+      paras.map(p=>`<div class="ai-row"><span style="flex:0 0 auto;width:34%;overflow:hidden;
+        text-overflow:ellipsis;white-space:nowrap;color:var(--ink-faint)">¶${p.i} ${esc(p.head)}</span>
+        <span class="ai-bar"><i style="width:${p.pct}%;background:${p.pct<25?"var(--ok)":p.pct<55?"var(--mid)":"var(--strong)"}"></i></span>
+        <em>${p.pct}%</em></div>`).join("")+`</div>`;
+  }
+
+  if(a.top.length){
+    const max=a.top[0][1];
+    h+=`<div class="ai-list"><h4>What is driving it</h4>`+
+      a.top.map(([p,n])=>`<div class="ai-row"><span class="num ${cls(p.s)}">§${p.n}</span>
+        <span style="flex:0 0 auto;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.t)}</span>
+        <span class="ai-bar"><i style="width:${Math.round(100*n/max)}%"></i></span><em>${n}×</em></div>`).join("")+
+      `</div>`;
+  }
+
+  const others=FILES.filter(f=>f.text&&f.text!==text);
+  if(others.length){
+    h+=`<div class="ai-list"><h4>Attached files</h4>`+
+      others.slice(0,6).map(f=>{const sc=aiScore(f.text,MODE);
+        return `<div class="ai-row"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span>
+          <span class="ai-bar"><i style="width:${sc.pct}%"></i></span><em>${sc.pct}%</em></div>`;}).join("")+
+      `</div>`;
+  }
+
+  const refA=aiScore(MODE==="academic"?SAMPLE_ACA:SAMPLE,MODE).pct, refH=aiScore(REF_HUMAN,MODE).pct;
+  h+=`<p class="floor-note">For scale, scored the same way right now: the bundled machine-written example
+    reads ${refA}, an unedited human paragraph reads ${refH}, and yours reads ${a.pct}.</p>`;
+
+  h+=`<p class="caveat"><b>What this number is.</b> A blend of four measurements — how many sentences carry
+    ${MODE==="academic"?"academic writing-quality":"AI-writing"} tells, how mechanical the structure is, how uniform
+    the sentence rhythm is, and how often the surface habits appear. The parts are shown above so you can disagree
+    with the total. <b>What it is not:</b> a verdict on authorship. The thresholds are hand-set, not trained on a
+    labelled corpus — a person who writes this way scores high, and AI text that has been edited scores low.
+    Humanizer's own position is that it edits for human readers and does not try to beat detectors. Treat this as a
+    style gauge, never as evidence about anyone.</p>`;
+  $("#aiBody").innerHTML=h;
+  $("#aiModal").hidden=false;
+}
+$("#detectBtn").onclick=()=>openDetector();
+$("#paraBtn").onclick=paraphraseAll;
+$("#outScore").onclick=()=>openDetector($("#output").value,"the rewrite, not the original");
+$("#aiX").onclick=()=>$("#aiModal").hidden=true;
+$("#aiModal").addEventListener("click",e=>{ if(e.target.id==="aiModal") $("#aiModal").hidden=true; });
+
+$("#sampleBtn").onclick=()=>{ $("#input").value=MODE==="academic"?SAMPLE_ACA:SAMPLE; $("#srcTitle").textContent="Example"; updateStats(); $("#runBtn").click(); };
+
+function copy(t){
+  if(!t){toast("Nothing to copy");return;}
+  navigator.clipboard.writeText(t).then(()=>toast("Copied")).catch(()=>toast("Copy blocked — select and copy manually"));
+}
+
+function cls(s){return s===3?"s":s===2?"m":"w";}
+
+function renderReport(text,f){
+  const live=f.filter(x=>!x.dormant);
+  const total=live.reduce((a,x)=>a+x.hits.length,0);
+  const w=Math.max(words(text),1);
+  const density=total/w*100;
+  const score=Math.max(0,Math.min(100,Math.round(100-density*9)));
+  const col=score>=80?"var(--ok)":score>=55?"var(--mid)":"var(--strong)";
+  const bg=score>=80?"var(--ok-bg)":score>=55?"var(--mid-bg)":"var(--strong-bg)";
+  const strongHits=live.filter(x=>x.p.s===3).reduce((a,x)=>a+x.hits.length,0);
+
+  let h=`<div class="score"><div class="dial" style="background:${bg};color:${col}">${score}</div>
+    <div class="score-txt"><b>${total} tell${total===1?"":"s"} across ${live.length} pattern${live.length===1?"":"s"}</b>
+    <span>${strongHits} of them act-on-sight (§1–5) · ${density.toFixed(1)} per 100 words</span></div></div>`;
+
+  if(!live.length){
+    h+=`<div class="empty">${MODE==="academic"
+      ? "No checks fired. The ones a regex cannot see still apply — whether the claim rung matches the design, and whether each source says what it is cited for."
+      : "No tells matched. Either it already reads like a person, or the tells left are the kind only a careful read catches — pattern 26 especially."}</div>`;
+    if(MODE==="academic") h+=academicExtras(text);
+    $("#reportBody").innerHTML=h; $("#reportMeta").textContent=words(text).toLocaleString()+" words"; return;
+  }
+
+  h+=`<div class="chips">`+live.map(x=>`<span class="chip ${cls(x.p.s)}">§${x.p.n} ${x.hits.length}</span>`).join("")+`</div>`;
+  h+=`<ul class="tells">`;
+  for(const x of live){
+    const ex=x.hits.slice(0,4).map(hh=>`<span class="hit">${esc(hh.text.trim().replace(/\s+/g," ").slice(0,52))}</span>`).join("");
+    const badge=x.p.auto?`<span class="badge-fix">auto-fixed</span>`:`<span class="badge-judge">needs a rewrite</span>`;
+    h+=`<li class="tell"><div class="tell-h"><span class="num ${cls(x.p.s)}">§${x.p.n}</span><b>${esc(x.p.t)}</b> ${badge}
+      <span class="ct">${x.hits.length}×</span></div><p>${esc(x.p.d)}</p><div class="hits">${ex}</div></li>`;
+  }
+  const dormant=f.filter(x=>x.dormant);
+  if(dormant.length) h+=`<li class="tell"><div class="tell-h"><span class="num">—</span><b>Weak alone, not counted</b></div>
+    <p>${dormant.map(x=>"§"+x.p.n+" "+esc(x.p.t)).join(" · ")} — these only count when other tells appear in the same passage.</p></li>`;
+  h+=`</ul>`;
+  if(MODE==="academic") h+=academicExtras(text);
+  $("#reportBody").innerHTML=h;
+  $("#reportMeta").textContent=words(text).toLocaleString()+" words";
+}
+
+function academicExtras(text){
+  let h="";
+  const L=ladderReport(text);
+  if(L.length){
+    const top=L[L.length-1];
+    h+=`<div class="sub"><h4>Claim-strength ladder</h4>
+      <span class="muted">Revision must never move a claim along this scale silently, in either direction.
+      Highest rung in this text: <b>${esc(top.label)}</b>.</span>
+      <div class="ladder">`+
+      LADDER.map(([label],i)=>{
+        const f=L.find(x=>x.rung===i+1);
+        return (f?`<b>${esc(label)} — ${f.n}×</b>`:esc(label))+(i<LADDER.length-1?" &lt;":"");
+      }).join("<br>")+`</div></div>`;
+  }
+  const a=acronymReport(text);
+  if(a.all){
+    h+=`<div class="sub"><h4>Acronyms</h4><span class="muted">${a.all} found · define at first use as
+      full form (ABBR), once per scope.</span><div class="acr">`+
+      (a.undef.length?a.undef.map(u=>`<span class="hit" style="color:var(--strong)">${esc(u.a)} undefined</span>`).join(""):"")+
+      (a.redef.length?a.redef.map(u=>`<span class="hit" style="color:var(--mid)">${esc(u.a)} defined ${u.n}×</span>`).join(""):"")+
+      (!a.undef.length&&!a.redef.length?`<span class="hit" style="color:var(--ok)">all defined at first use</span>`:"")+
+      `</div></div>`;
+  }
+  const hc=hedgeCount(text);
+  h+=`<div class="sub"><h4>Protected hedges</h4><span class="muted">${hc} hedging or scope phrase${hc===1?"":"s"}
+    detected and left untouched. Dropping one changes the truth-claim, not the register — compression overclaim is a
+    publication-integrity failure, so the rewriter never removes them.</span></div>`;
+  return h;
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function highlight(text,f){
+  const spans=[];
+  f.filter(x=>!x.dormant).forEach(x=>x.hits.forEach(h=>spans.push({...h,s:x.p.s,n:x.p.n})));
+  spans.sort((a,b)=>a.start-b.start||b.end-a.end);
+  let out="",pos=0;
+  for(const sp of spans){
+    if(sp.start<pos) continue;
+    out+=esc(text.slice(pos,sp.start));
+    out+=`<mark class="${cls(sp.s)}" title="§${sp.n}">${esc(text.slice(sp.start,sp.end))}</mark>`;
+    pos=sp.end;
+  }
+  out+=esc(text.slice(pos));
+  return out;
+}
+
+/* ---------- patterns tab ---------- */
+(function(){
+  const build=(set,groups,ex)=>{
+    let h="";
+    for(const g of ["A","B","C","D","E","F"]){
+      const rows=set.filter(p=>p.g===g).map(p=>{
+        const e=ex[p.n]||["",""];
+        return `<tr><td class="n">${p.n}</td><td><b>${esc(p.t)}</b>${p.s===1?'<span class="wa">weak alone</span>':""}
+          <div class="muted" style="margin-top:3px">${esc(p.d)}</div></td>
+          <td class="b">${esc(e[0])}</td><td>${esc(e[1])}</td></tr>`;
+      }).join("");
+      if(!rows) continue;
+      h+=`<div class="pgroup"><h3>${g}. ${groups[g][0]}</h3><p>${groups[g][1]}</p>
+        <table><tr><th>#</th><th>Pattern</th><th>Before</th><th>After</th></tr>${rows}</table></div>`;
+    }
+    return h;
+  };
+  $("#patternTables").innerHTML = build(P,GROUPS,EX);
+  $("#checkTables").innerHTML   = build(A,AGROUPS,AEX);
+})();
+
+/* jump from a reference tab straight into the matching mode */
+function goMode(m){ setMode(m); $$(".tab").find(b=>b.dataset.v==="work").click(); }
+$("#useAca").onclick=()=>goMode("academic");
+$("#useGen").onclick=()=>goMode("general");
+
+/* ---------- prompt tab ---------- */
+/* the structural findings a rule cannot repair on its own */
+function structNote(text){
+  if(!text||!text.trim()) return "";
+  const a=aiScore(text,MODE);
+  if(!(a.tri>=2||a.stk>=4||a.shp)) return "";
+  let n="Structural findings a rule-based pass cannot fix — please restructure rather than only reword:\n";
+  if(a.tri>=2) n+=`- ${a.tri} three-item lists. Vary the count: some points need two, some five.\n`;
+  if(a.stk>=4) n+=`- ${a.stk} noun phrases carrying exactly one modifier. Let some nouns stand bare.\n`;
+  if(a.shp)    n+=`- ${a.shp} run(s) of three or more sentences built the same way. Merge some, split others.\n`;
+  if(a.rhythm!==null&&a.cv<0.35) n+=`- Sentence length barely varies (cv ${a.cv.toFixed(2)}). Mix short with long.\n`;
+  return n+"\n";
+}
+$("#buildPrompt").onclick=()=>{
+  const text=$("#input").value.trim(), voice=$("#voice").value.trim();
+  let out;
+  if(MODE==="academic"){
+    const dn=$("#discipline").selectedOptions[0].textContent.trim();
+    out="Run a writing quality check on the passage below, in the style of the Academic Research Skills checklist.\n\n"+
+        "Discipline: "+dn+"\n"+
+        "Rules:\n"+
+        "- Improve clarity, precision and claim support. This is not detector evasion.\n"+
+        "- Never drop a hedge, scope limit, status hedge or positionality statement: removing one changes the truth-claim.\n"+
+        "- Never move a claim along the strength ladder (is consistent with < associated with < predicts < contributes to < affects < causes) in either direction without saying so.\n"+
+        "- Preserve every number, citation, quoted source text and the venue's word limit.\n"+
+        "- Flagged terms are prompts for judgment, not bans: keep any that is standard terminology in this discipline.\n"+
+        "- Define each acronym at first use as full form (ABBR), once per scope.\n\n";
+    if(voice) out+="Match this writing sample's register and sentence rhythm:\n"+voice+"\n\n";
+    if($("#pIncludeTells").checked && LAST.length){
+      const live=LAST.filter(x=>!x.dormant);
+      if(live.length){
+        out+="A local check flagged these — confirm each before acting, and report any you judge to be a false positive:\n";
+        live.forEach(x=>out+=`- §${x.p.n} ${x.p.t} (${x.hits.length}×): ${x.hits.slice(0,3).map(h=>'"'+h.text.trim().replace(/\s+/g," ").slice(0,60)+'"').join(", ")}\n`);
+        const a=acronymReport(text);
+        if(a.undef.length) out+="- Acronyms never defined: "+a.undef.map(u=>u.a).join(", ")+"\n";
+        out+=structNote(text);
+        out+="\n";
+      }
+    }
+    out+= text ? "Passage:\n\n"+text : "Passage: [paste it here]";
+    $("#promptOut").value=out;
+    $("#promptMeta").textContent=words(out).toLocaleString()+" words";
+    toast("Academic prompt built"); return;
+  }
+  out="/humanizer\n\n";
+  if(voice) out+="Here's a sample of my writing for voice matching:\n"+voice+"\n\n";
+  if($("#pIncludeTells").checked && LAST.length){
+    const live=LAST.filter(x=>!x.dormant);
+    if(live.length){
+      out+="A local scan flagged these tells — confirm them and look for the ones a regex can't see (§1 contrasts split across sentences, §6 triads, §26 wrong reader):\n";
+      live.forEach(x=>{
+        out+=`- §${x.p.n} ${x.p.t} (${x.hits.length}×): ${x.hits.slice(0,3).map(h=>'"'+h.text.trim().replace(/\s+/g," ").slice(0,60)+'"').join(", ")}\n`;
+      });
+      out+="\n";
+    }
+  }
+  out+=structNote(text);
+  out+=$("#pIncludeText").checked && text
+      ? "Now humanize this text. Keep every claim, name, number and date:\n\n"+text
+      : "Now humanize the text I'm about to paste. Keep every claim, name, number and date.";
+  $("#promptOut").value=out;
+  $("#promptMeta").textContent=words(out).toLocaleString()+" words";
+  toast("Prompt built");
+};
+$("#copyPrompt").onclick=()=>copy($("#promptOut").value);
+
+
+/* ============================================================
+   PARAPHRASE — the rewriting a rule engine cannot do.
+   Runs only in the published page, where claude.use("sample") resolves.
+   ============================================================ */
+let ASK=null;
+(async()=>{
+  for(let i=0;i<12 && !(window.claude && typeof window.claude.use==="function");i++)
+    await new Promise(r=>setTimeout(r,300));          // the host may inject late
+  try{
+    if(!window.claude || typeof window.claude.use!=="function") return;
+    const s=await window.claude.use("sample");
+    if(!s) return;                                     // not served, not granted, or failed — same to us
+    ASK=s;
+    $("#paraBtn").hidden=false;
+  }catch(e){ /* absent is a normal state; the rule-based path stands alone */ }
+})();
+
+function paraRules(){
+  if(MODE==="academic"){
+    const dn=$("#discipline").selectedOptions[0].textContent.trim();
+    return [
+      "Discipline: "+dn+". Keep its standard terminology even where that means repeating a word.",
+      "Keep every citation, number, date, name, quotation and technical term exactly as written.",
+      "Never remove or weaken a hedge, scope limit or status hedge (may, suggests, in this sample, preliminary). Removing one changes the truth-claim, which is a publication-integrity failure.",
+      "Never move a claim along the strength ladder (is consistent with < is associated with < predicts < contributes to < affects < causes) in either direction.",
+      "Keep the register formal: no contractions, no colloquialisms.",
+      "Stay within 10% of the original word count."
+    ];
+  }
+  return [
+    "Keep every claim, name, number, date and quotation exactly as written.",
+    "Do not add facts, opinions or commentary of your own.",
+    "Keep the author's voice. Do not make it more formal or more casual than the original.",
+    "Stay within 15% of the original word count."
+  ];
+}
+const PARA_MOVES=[
+  "Break the habit of three-item lists. Use the number of items the meaning needs — two is fine, five is fine.",
+  "Vary sentence length. Put short sentences next to long ones.",
+  "Let some nouns stand bare instead of giving every noun exactly one modifier.",
+  "Vary how sentences open and how they are built. Do not run the same shape three times.",
+  "Cut staging, run-ups, dramatic closers, inflated significance and stock connectives (Additionally, Furthermore, Moreover).",
+  "Prefer plain words over showcase, leverage, delve, pivotal, robust, landscape, testament."
+];
+function buildParaPrompt(src){
+  return ["Rewrite the passage below so it reads like prose a careful person wrote, rather than prose assembled by a model. Paraphrase properly: restructure the sentences, do not merely swap synonyms.","",
+    "Changes to make where they apply:", ...PARA_MOVES.map(x=>"- "+x), "",
+    "Rules:", ...paraRules().map(x=>"- "+x), "",
+    "Return only the rewritten passage. No preamble, no notes, no quotation marks around it.","",
+    "Passage:", src].join("\n");
+}
+function buildSentPrompt(sent,item){
+  return ["Rewrite this one sentence three different ways. Each should read like a person wrote it: restructure it, vary the shape, avoid three-item lists, and do not give every noun a modifier. Paraphrase — do not just swap synonyms.",
+    item?("It was flagged for: "+item.p.t+". "+item.p.d):"", "",
+    "Rules:", ...paraRules().map(x=>"- "+x), "",
+    "Return exactly three rewrites, one per line, numbered 1. 2. 3. Nothing else.","",
+    "Sentence:", sent].filter(Boolean).join("\n");
+}
+function parseVariants(txt){
+  return String(txt||"").split(/\n+/)
+    .map(l=>l.replace(/^\s*(?:\d+[.)]\s*|[-*•]\s*)/,"").replace(/^["'“”]|["'“”]$/g,"").trim())
+    .filter(l=>l.length>12 && !/^(?:here are|sure|certainly|rewrites?:)/i.test(l))
+    .slice(0,3);
+}
+function sampleFail(err,where){
+  const code=err&&err.code;
+  if(code==="not_granted"){ $("#paraBtn").hidden=true; toast("This page is not allowed to call Claude"); return; }
+  if(code==="rate_limited"){ toast("Rate limited — give it a moment"); return; }
+  toast((where||"Request")+" failed"+(err&&err.message?": "+String(err.message).slice(0,60):""));
+}
+
+async function paraphraseAll(){
+  if(!ASK) return;
+  const src=($("#output").value.trim()||$("#input").value.trim());
+  if(!src){ toast("Paste or attach some text first"); return; }
+  const btn=$("#paraBtn"), label=btn.textContent;
+  btn.disabled=true; btn.textContent="Rewriting…";
+  if(BASE===null) BASE=aiScore(src,MODE).pct;
+  HIST.push($("#output").value); $("#undoOut").disabled=false;
+  closePop();
+  const ta=$("#output"); ta.hidden=false; $("#outView").hidden=true; $("#editToggle").textContent="Done";
+  try{
+    const r=await ASK(buildParaPrompt(src),{modelTier:"default",
+      onText:({text})=>{ ta.value=text; }});
+    ta.value=String(r&&r.text||ta.value).trim();
+    if(r&&r.truncated) toast("Claude's answer was cut short — check the end");
+  }catch(err){ sampleFail(err,"Rewrite"); }
+  finally{
+    btn.disabled=false; btn.textContent=label;
+    ta.hidden=true; $("#outView").hidden=false; $("#editToggle").textContent="Edit";
+    refreshOut();
+  }
+}
+
+async function paraphraseSentence(sent,item){
+  if(!ASK) return;
+  const body=$("#popBody");
+  body.innerHTML='<div class="empty" style="padding:18px 8px">Asking Claude…</div>'; placePop();
+  try{
+    const r=await ASK(buildSentPrompt(sent,item),{modelTier:"quick"});
+    const vars=parseVariants(r&&r.text);
+    if(!vars.length){ body.innerHTML='<div class="empty" style="padding:18px 8px">No usable rewrite came back.</div>'; placePop(); return; }
+    SUGS=vars.map(v=>({orig:sent,label:"Claude rewrite",text:v}));
+    body.innerHTML=vars.map((v,i)=>'<button class="sg-opt" data-i="'+i+'"><b>Claude rewrite '+(i+1)+'</b><span></span></button>').join("")
+      +'<button class="sg-opt keep" data-keep="1">Keep as is</button>';
+    /* model output is data, never markup */
+    [...body.querySelectorAll(".sg-opt span")].forEach((el,i)=>{ if(vars[i]) el.textContent=vars[i]; });
+    placePop();
+  }catch(err){
+    sampleFail(err,"Paraphrase");
+    body.innerHTML='<div class="empty" style="padding:18px 8px">That did not come back. Close and try again.</div>'; placePop();
+  }
+}
+
+/* ---------- example text ---------- */
+const SAMPLE=`# Unlocking The Future Of Team Collaboration 🚀
+
+Great question! I'm thrilled to announce that shared drafts are finally here! For months, our own team was drowning in files named final_v7.docx — and we knew there had to be a better way.
+
+It's not just a feature; it's a whole new way to collaborate. At its core, what really matters is that two people can now edit the same doc at once, with every change appearing live for both of them. Comments stay anchored to the exact sentence they reference, even as the text around them evolves.
+
+Our meticulous engineering team leveraged a robust new sync engine, underscoring our commitment to excellence. The feature serves as a testament to what's possible when innovation, inspiration, and insights come together. Experts believe real-time collaboration could potentially become the standard for modern teams.
+
+Despite these challenges, the product continues to thrive, marking a pivotal moment for the company. And the best part? It's available today on every plan, completely free.
+
+Let that sink in. I hope this helps!`;
+
+const SAMPLE_ACA=`## Methodology
+
+It is important to note that this study will discuss the pivotal role of AI-enabled CRM adoption. In order to delve into this multifaceted landscape, data are collected from 212 respondents across 14 firms. Participants were surveyed in 2024; the learners in the pilot group were excluded, and subjects in the control condition don't receive the intervention.
+
+## Results
+
+Many studies show that AI readiness has a significant impact on performance. Our analysis reveals that CRM maturity causes a 23% improvement in sales cycle time, which clearly demonstrates that organizational readiness determines adoption success. Experts agree that this is a groundbreaking finding — one that underscores the cornerstone of digital transformation research.
+
+The SFA results align with prior work, and ROI was robust across all segments. It's a huge effect, and it is well known that such effects persist. This may suggest, in our sample, that readiness moderates the relationship.`;
+
+/* restore mode */
+(function(){
+  let m="general"; try{m=localStorage.getItem("hz-mode")||"general";}catch(e){}
+  setMode(m==="academic"?"academic":"general");
+})();
+updateStats();
+</script>
+</body>
+</html>
