@@ -185,6 +185,14 @@ html[data-theme="dark"] .pop{box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .floor-note{margin:0 16px 12px;font-size:12px;color:var(--ink-faint);line-height:1.5}
 .caveat{margin:4px 16px 16px;padding:11px 13px;border-radius:9px;background:var(--bg);
   border:1px solid var(--line);font-size:12.5px;color:var(--ink-soft);line-height:1.55}
+.ai-model{margin:0 16px 16px;padding:13px 14px;border-radius:9px;border:1px dashed var(--line);background:var(--bg)}
+.ai-model h4{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);
+  font-family:Inter,sans-serif;margin:0 0 8px}
+.ai-model .row{display:flex;align-items:center;gap:10px}
+.ai-model .dial-sm{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-family:Fraunces,serif;font-size:14px;font-weight:700}
+.ai-model p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.ai-model .tag{font-size:10.5px;color:var(--ink-faint);display:block;margin-top:6px}
 
 /* score */
 .score{display:flex;align-items:center;gap:14px;padding:14px;border-bottom:1px solid var(--line-soft)}
@@ -507,7 +515,7 @@ npx skills add blader/humanizer --global --agent '*'</pre>
 
 <footer><div class="wrap">Humanizer Studio · rule sets from <a href="https://github.com/blader/humanizer" target="_blank" rel="noopener">blader/humanizer</a> (MIT)
 and <a href="https://github.com/Imbad0202/academic-research-skills" target="_blank" rel="noopener">Imbad0202/academic-research-skills</a> (CC BY-NC 4.0) ·
-scanning, scoring and the rule-based rewrite run in your browser; Paraphrase sends the text to Claude</div></footer>
+scanning, scoring and the rule-based rewrite run in your browser; Paraphrase and the detector's "Ask Claude" option send the text to Claude</div></footer>
 <div class="pop" id="pop" hidden>
   <div class="pop-h"><span class="num" id="popNum">§</span><b id="popTitle"></b>
     <button class="pop-x" id="popX" title="Close">×</button></div>
@@ -2004,8 +2012,16 @@ function openDetector(src,srcLabel){
     labelled corpus — a person who writes this way scores high, and AI text that has been edited scores low.
     Humanizer's own position is that it edits for human readers and does not try to beat detectors. Treat this as a
     style gauge, never as evidence about anyone.</p>`;
+  DET_TEXT=text; DET_MODE=MODE;
+  h+=`<div class="ai-model" id="aiModelBlock">
+    <h4>Claude's read</h4>
+    ${ASK?`<button class="btn sec" id="askDetBtn">Ask Claude for a second opinion</button>
+      <p class="tag">Sends this text to Claude — everything above runs in your browser.</p>`
+      :`<p>Not available here — this runs only inside the published page.</p>`}
+  </div>`;
   $("#aiBody").innerHTML=h;
   $("#aiModal").hidden=false;
+  const adb=$("#askDetBtn"); if(adb) adb.onclick=askDetector;
 }
 $("#detectBtn").onclick=()=>openDetector();
 $("#paraBtn").onclick=paraphraseAll;
@@ -2206,6 +2222,7 @@ $("#copyPrompt").onclick=()=>copy($("#promptOut").value);
    Runs only in the published page, where claude.use("sample") resolves.
    ============================================================ */
 let ASK=null;
+let DET_TEXT=null, DET_MODE="general";
 (async()=>{
   for(let i=0;i<12 && !(window.claude && typeof window.claude.use==="function");i++)
     await new Promise(r=>setTimeout(r,300));          // the host may inject late
@@ -2272,6 +2289,48 @@ function sampleFail(err,where){
   toast((where||"Request")+" failed"+(err&&err.message?": "+String(err.message).slice(0,60):""));
 }
 
+function buildDetectPrompt(text,mode){
+  const frame = mode==="academic"
+    ? "Judge it the way a thesis supervisor would: formulaic hedging, inflated claim verbs, stock transition phrases, triads used as padding, and sentences that could belong to any paper on any topic."
+    : "Judge it the way a careful editor would: stock transitions, inflated or promotional language, triads used as padding, uniform sentence shape, and claims asserted with more confidence than the content earns.";
+  return ["Read the passage below and judge how much it reads like typical AI-generated prose, as opposed to something a person wrote and did not heavily edit.",
+    frame, "",
+    "Reply in exactly this form, nothing else:",
+    "SCORE: <an integer 0-100, where 0 is clearly human and 100 is clearly machine-written>",
+    "WHY: <2-3 sentences, specific to this passage, naming the actual phrases or patterns that drove the score — or, if the score is low, saying what reads as genuinely human>","",
+    "Passage:", text].join("\n");
+}
+function parseDetectReply(raw){
+  const t=String(raw||"");
+  const m=t.match(/SCORE:\s*(\d{1,3})/i);
+  const w=t.match(/WHY:\s*([\s\S]*)/i);
+  if(!m) return null;
+  const pct=Math.max(0,Math.min(100,parseInt(m[1],10)));
+  const why=w?w[1].trim().replace(/\s+/g," "):"";
+  return {pct,why};
+}
+async function askDetector(){
+  if(!ASK||!DET_TEXT) return;
+  const block=$("#aiModelBlock");
+  block.innerHTML=`<h4>Claude's read</h4><p>Asking Claude…</p>`;
+  try{
+    const r=await ASK(buildDetectPrompt(DET_TEXT,DET_MODE),{modelTier:"default"});
+    const parsed=parseDetectReply(r&&r.text);
+    if(!parsed){ block.innerHTML=`<h4>Claude's read</h4><p>That did not come back in a readable form. Close and try again.</p>`; return; }
+    const col=parsed.pct<18?"var(--ok)":parsed.pct<38?"var(--mid)":"var(--strong)";
+    const bg=parsed.pct<18?"var(--ok-bg)":parsed.pct<38?"var(--mid-bg)":"var(--strong-bg)";
+    block.innerHTML=`<h4>Claude's read</h4><div class="row">
+      <div class="dial-sm" style="background:${bg};color:${col}">${parsed.pct}</div>
+      <p id="aiModelWhy"></p></div>
+      <span class="tag">A model judgment, not a rule count — treat it as a second opinion next to the signals above, not a tiebreaker.</span>`;
+    $("#aiModelWhy").textContent=parsed.why||"No explanation came back with the score.";
+  }catch(err){
+    if(err&&err.code==="not_granted"){ block.innerHTML=`<h4>Claude's read</h4><p>This page is not allowed to call Claude.</p>`; return; }
+    if(err&&err.code==="rate_limited"){ block.innerHTML=`<h4>Claude's read</h4><p>Rate limited — close this and try again shortly.</p>`; return; }
+    block.innerHTML=`<h4>Claude's read</h4><p>That request failed. Close and try again.</p>`;
+  }
+}
+
 async function paraphraseAll(){
   if(!ASK) return;
   const src=($("#output").value.trim()||$("#input").value.trim());
@@ -2283,7 +2342,7 @@ async function paraphraseAll(){
   closePop();
   const ta=$("#output"); ta.hidden=false; $("#outView").hidden=true; $("#editToggle").textContent="Done";
   try{
-    const r=await ASK(buildParaPrompt(src),{modelTier:"default",
+    const r=await ASK(buildParaPrompt(src),{modelTier:"quick",
       onText:({text})=>{ ta.value=text; }});
     ta.value=String(r&&r.text||ta.value).trim();
     if(r&&r.truncated) toast("Claude's answer was cut short — check the end");
